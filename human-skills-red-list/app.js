@@ -93,9 +93,8 @@ function catalogue(){
   $('more').hidden=shown.length<=6;
   $('more').textContent=expanded?t('Show fewer ↑','收起 ↑'):t('View all '+shown.length+' skills ↓','查看全部 '+shown.length+' 项 ↓');
 }
-function stack(values){
-  const n=values.reduce((a,b)=>a+b,0)||1;
-  return '<div class="stack" aria-hidden="true">'+values.map((v,i)=>'<span class="tier'+[3,2,1][i]+'" style="width:'+(100*v/n)+'%"></span>').join('')+'</div>';
+function stack(values,total){
+  return '<div class="stack" aria-hidden="true">'+values.map((v,i)=>'<span class="tier'+[3,2,1][i]+'" style="width:'+(100*v/total)+'%"></span>').join('')+'</div>';
 }
 async function writeData(route,payload){
   if(writing)throw Error('Busy');

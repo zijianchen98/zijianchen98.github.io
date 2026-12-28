@@ -4,12 +4,80 @@ function proposalOptions(form){
   options(f.skill,[['new',t('+ Propose a new skill','＋ 提议新技能')],...skills.map(s=>[s.key,local(s.title)])],t('Select a skill','选择技能'));
   options(f.field,[...Object.entries(fields).map(([key,title])=>[key,local(title)]),['new',t('+ Propose a new field','＋ 提议新领域')]],t('Select a field','选择领域'));
 }
-function contribute(initial='',field=''){
+const attemptTotal=5;
+function countPicker(){
   const descriptions=[
-    ['I made the first attempt, including without AI.','我先尝试，包括全程没用 AI。'],
-    ['AI went first. I independently checked the reasoning or evidence.','AI 先做，我独立核查了推理或证据。'],
-    ['AI went first. I accepted or edited its work without an independent check.','AI 先做，我直接采用或润色，未独立核查。']
+    ['I tried first, even if I used AI later.','我先尝试，包括全程没用 AI。'],
+    ['AI went first. I independently checked its reasoning or evidence.','AI 先做，我独立核查了推理或证据。'],
+    ['AI went first. I used its work without checking it myself.','AI 先做，我未独立核查就采用了。']
   ];
+  const rows=counts.map((key,i)=>{
+    const options=Array.from({length:attemptTotal+1},(_,n)=>
+      '<label><input type="radio" required name="'+key+'" value="'+n+'"><span>'+n+'</span></label>').join('');
+    return '<fieldset class="count-row tier'+[3,2,1][i]+'"><legend><span class="dot">'+local(descriptions[i])+'</span>'+
+      '<span class="count-auto" hidden>'+t('Auto','自动补齐')+'</span></legend>'+
+      '<div class="count-options">'+options+'</div></fieldset>';
+  });
+  return '<section id="attempts" aria-labelledby="attempts-title">'+
+    '<div class="count-head"><h3 id="attempts-title">'+t('Your last five attempts','最近五次的分布')+'</h3>'+
+    '<button type="button" id="clear-counts">'+t('Reset counts','重选次数')+'</button></div>'+
+    '<div id="check" role="status" aria-atomic="true"></div>'+
+    '<div id="progress" aria-hidden="true"></div>'+rows.join('')+'</section>';
+}
+function setupCounts(form){
+  const rows=Array.from(form.querySelectorAll('.count-row'));
+  const button=form.querySelector('[type=submit]');
+  const reset=$('clear-counts');
+  // Keep up to two explicit choices. Editing the calculated row keeps the
+  // first choice and moves the remainder to the other row.
+  const picked=new Map();
+  const values=()=>counts.map(key=>{
+    const value=form.elements[key].value;
+    return value===''?null:Number(value);
+  });
+  function valid(){
+    const v=values();
+    return v.every(n=>Number.isInteger(n)&&n>=0&&n<=attemptTotal)&&
+      v.reduce((sum,n)=>sum+n,0)===attemptTotal;
+  }
+  function render(){
+    const [[anchor,amount]=[],other]=picked;
+    // Changing the first choice may invalidate the second. Ask for it again
+    // if the two choices would exceed the total.
+    if(other&&amount+other[1]>attemptTotal)picked.delete(other[0]);
+    const remaining=attemptTotal-Array.from(picked.values()).reduce((sum,n)=>sum+n,0);
+    const complete=picked.size===2||remaining===0;
+    rows.forEach((row,i)=>{
+      const auto=complete&&!picked.has(i);
+      const value=auto?remaining:picked.get(i);
+      const max=i===anchor||anchor===undefined?attemptTotal:attemptTotal-amount;
+      for(const input of row.querySelectorAll('input')){
+        input.disabled=Number(input.value)>max;
+        input.checked=Number(input.value)===value;
+      }
+      row.querySelector('.count-auto').hidden=!auto;
+    });
+    const v=values();
+    $('check').textContent=complete?
+      t('All 5 counted','合计 5 次')+' · '+v.join(' + '):
+      picked.size?t(remaining+' left. Pick one more row.', '还剩 '+remaining+' 次，再选一项即可。'):
+      t('Pick two rows. We’ll fill in the rest.','选两项，剩下一项自动补齐。');
+    $('progress').innerHTML=stack(v.map(n=>n??0),attemptTotal);
+    button.disabled=!valid();
+    reset.disabled=picked.size===0;
+  }
+  rows.forEach((row,i)=>{
+    row.addEventListener('change',e=>{
+      if(!picked.has(i)&&picked.size===2)picked.delete(Array.from(picked.keys())[1]);
+      picked.set(i,Number(e.target.value));
+      render();
+    });
+  });
+  reset.onclick=()=>{picked.clear();render();};
+  render();
+  return {valid,values};
+}
+function contribute(initial='',field=''){
   openSheet(local(copy.add),'<form id="report">'+
     '<p>'+t('Think of the last five times you did the same task. If the skill is missing, you can propose it here.','选一项具体任务，回想最近五次是怎么做的。名录里没有的技能也可以提议新增。')+'</p>'+
     '<label>'+t('Skill','技能')+'<select name="skill" required></select></label>'+
@@ -17,9 +85,7 @@ function contribute(initial='',field=''){
     '<label>'+t('Field','领域')+'<select required name="field"></select></label>'+
     '<label id="new-field-label" hidden>'+t('Proposed field (up to 40 characters)','建议的领域名称（最多 40 个字符）')+'<input type="text" name="proposedField" maxlength="40" autocomplete="off" placeholder="'+t('e.g. Outdoor skills','例如：户外技能')+'"></label>'+
     '<p id="prompt" class="note" aria-live="polite"></p>'+
-    '<fieldset><legend>'+t('Your last five attempts','最近五次的分布')+'</legend>'+
-    counts.map((k,i)=>'<label>'+local(descriptions[i])+'<input required name="'+k+'" type="number" inputmode="numeric" min="0" max="5" step="1" placeholder="0"></label>').join('')+
-    '<div id="progress"></div><div id="check" role="status"></div></fieldset>'+
+    countPicker()+
     '<p class="note">'+t('No account needed. Report each set only once. Leave out private details. Proposed names are reviewed before listing.','无需登录，每组经历请只提交一次。请勿填写个人信息，新增技能名称审核后才会公开。')+'</p>'+
     '<label class="consent"><input name="consent" type="checkbox" required><span>'+
     t('I agree to include my report in the public charts and to show its approved field and skill anonymously. If mine is the only report in a group, the chart can reveal my breakdown.','我同意将记录计入公开图表，并匿名展示审核后的领域和技能名称。若某组只有一份记录，图表会反映该份记录的分布。')+'</span></label>'+
@@ -53,36 +119,22 @@ function contribute(initial='',field=''){
   }
   f.skill.onchange=choose;
   choose();
-  function check(){
-    const values=counts.map(k=>f[k].valueAsNumber);
-    const entered=values.every(Number.isInteger);
-    const ok=entered && values.every(n=>n>=0&&n<=5);
-    const sum=values.reduce((n,v)=>n+(Number.isFinite(v)?v:0),0);
-    const valid=ok && sum===5;
-    $('check').textContent=valid?t('5 of 5 accounted for','合计 5 次，已填完整'):
-      (entered?t('Total '+sum+'. The three counts must add up to 5.','合计 '+sum+' 次。三项之和必须等于 5。'):
-        t('Enter all three counts. Use 0 where needed. The total must be 5.','三项合计应为 5 次，没有发生的填 0。'));
-    $('check').className=entered&&!valid?'error':'';
-    $('progress').innerHTML=ok&&sum?stack(values):'';
-    form.querySelector('[type=submit]').disabled=!valid;
-    return valid;
-  }
+  const picker=setupCounts(form);
   form.oninput=()=>{
     f.custom.setCustomValidity('');
     f.proposedField.setCustomValidity('');
-    check();
   };
-  check();
-const button=form.querySelector('[type=submit]');
+  const button=form.querySelector('[type=submit]');
   const submitCaption=t('Submit report','确认提交');
   let receipt=crypto.randomUUID();
   let sending=false;
   form.onsubmit=async e=>{
     e.preventDefault();
-    if(sending||!check()||!form.reportValidity())return;
+    if(sending||!picker.valid()||!form.reportValidity())return;
     const skill=f.skill.value, proposing=skill==='new'&&f.field.value==='new';
     const field=proposing?'other':f.field.value;
-    const payload={key:skill,field,first:f.first.valueAsNumber,assisted:f.assisted.valueAsNumber,delegated:f.delegated.valueAsNumber,consent:f.consent.checked};
+    const [first,assisted,delegated]=picker.values();
+    const payload={key:skill,field,first,assisted,delegated,consent:f.consent.checked};
     if(skill==='new'){
       payload.custom=f.custom.value.trim().normalize('NFC');
       if([...payload.custom].length<2||/[\p{Cc}\p{Cf}<>@]|https?:|www\.|\d{7}/iu.test(payload.custom)){

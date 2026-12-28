@@ -141,22 +141,41 @@ dialog::backdrop{background:rgba(21,21,16,.45)}
 dialog p+p,dialog .tag+p,dialog .legend+p{margin-top:10px}
 dialog form>label,.formrow label{display:block;font-size:.94rem;font-weight:500;margin:14px 0}
 dialog label :is(select,input,textarea){display:block;font-weight:400;margin-top:6px;font-size:16px}
-fieldset{padding:0;margin:19px 0 0;border:0;min-width:0}
-legend{padding:0;font-weight:500}
-fieldset label{display:grid;grid-template-columns:1fr 72px;align-items:center;gap:17px;margin:10px 0;font-size:.94rem}
-fieldset label input{margin:0;text-align:center}
+#attempts{margin:18px 0;padding:14px 0 18px;border-block:1px solid var(--line)}
+.count-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#attempts-title{font:600 1.125rem/1.35 var(--sans);letter-spacing:0;margin:0}
+#clear-counts{color:var(--accent);font-size:.9rem;min-height:32px}
+#clear-counts:disabled{color:var(--soft)}
+#clear-counts:enabled:hover{text-decoration:underline;text-underline-offset:4px}
+#check{font-size:.94rem;color:var(--soft);line-height:1.5;font-variant-numeric:tabular-nums}
+#progress .stack{position:relative;height:6px;margin:10px 0 0}
+#progress .stack:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0 calc(20% - 2px),var(--paper) calc(20% - 2px) 20%)}
+.count-row{padding:0;margin:15px 0 0;border:0;min-width:0}
+.count-row legend{position:relative;padding:0 46px 0 0;width:100%;font:500 .96rem/1.45 var(--sans)}
+.count-row .dot{display:flex;align-items:baseline;gap:8px;text-wrap:balance}
+.count-auto{position:absolute;right:0;top:0;color:var(--color);background:var(--tint);font-size:.81rem;line-height:1.5;border-radius:4px;padding:1px 6px;white-space:nowrap}
+html:lang(zh) .count-row legend{padding-right:70px;line-height:1.55}
+.count-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:7px}
+.count-options label{position:relative;display:block;min-width:0}
+#report .count-options input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer;touch-action:manipulation}
+.count-options label span{display:grid;place-items:center;min-height:44px;font:560 1.12rem/1 var(--sans);font-variant-numeric:tabular-nums;border:1px solid #d4d1c6;background:var(--card);border-radius:7px}
+@media(hover:hover){.count-options input:enabled:hover+span{border-color:var(--color);background:var(--tint);color:var(--color)}}
+#report .count-options input:checked+span{background:var(--color);border-color:var(--color);color:white;font-weight:650}
+.count-options input:focus-visible+span{outline:3px solid #35648d;outline-offset:2px}
+#report .count-options input:disabled{cursor:default}
+.count-options input:disabled:not(:checked)+span{background:transparent;border-color:#e6e3d9;color:#a29f94}
+@media(max-width:420px){.count-options{gap:5px}.count-row legend{font-size:.935rem}}
+@media(forced-colors:active){.count-options input:checked+span{outline:3px solid Highlight;outline-offset:-4px}}
 dialog .consent{display:flex;gap:10px;align-items:flex-start;line-height:1.5;font-weight:400}
 .consent input{flex:none;width:17px;height:17px;accent-color:var(--accent);margin-top:2px}
 .buttons{gap:12px;flex-wrap:wrap;margin-top:20px}
-dialog .stack{height:8px;margin-top:10px}
-#check{font-size:.94rem}
 .error{color:var(--accent)}
 pre{font:13px/1.6 var(--mono);padding:14px;border-radius:7px;background:#efeee7;white-space:pre-wrap;word-break:break-word;user-select:all}
 .callout{padding:15px 18px;margin-top:18px;background:#f1efe7;border-left:3px solid var(--accent);font:20px/1.4 var(--serif)}
 html:lang(zh) body{font-weight:400}
 html:lang(zh) :is(h2,h3){letter-spacing:.015em;font-weight:610;line-height:1.28}
 html:lang(zh) :is(.kicker,.field){letter-spacing:.115em}
-html:lang(zh) :is(.lead,article p,details p,dialog p,fieldset label,.note){line-height:1.78}
+html:lang(zh) :is(.lead,article p,details p,dialog p,.note){line-height:1.78}
 html:lang(zh) .callout{font-family:var(--sans);font-size:1.075rem;line-height:1.75}
 html:lang(zh) :is(.primary,.secondary,.ink-button,.quiet,.switcher button){font-size:.94rem;letter-spacing:.025em}
 html:lang(zh) .tag{font-size:.81rem}
