@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Human Skills Red List · Zijian Chen</title>
+  <meta name="description" content="An open, bilingual field guide to the human skills we practice, share with AI, or delegate. Contribute an observation from your last ten tasks.">
+  <link rel="canonical" href="https://zijianchen98.github.io/human-skills-red-list/">
+  <meta name="theme-color" content="#faf9f4">
+  <meta property="og:title" content="Human Skills Red List">
+  <meta property="og:description" content="Thirty years from now, who will remember what we once did for ourselves?">
+  <meta property="og:image" content="https://zijianchen98.github.io/human-skills-red-list/cover.png">
+  <meta property="og:image:alt" content="A red fingerprint dissolves into pixels beside the project’s opening question.">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zijianchen98.github.io/human-skills-red-list/">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <meta name="robots" content="index,follow">
+  <script src="print.js" defer></script>
+  <script src="guide.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="submit.js" defer></script>
+</head>
+<body id="top">
+ <a class="skip" href="#registry" data-t="skip">Skip to the registry</a>
+ <header>
+  <div class="wrap bar">
+   <a href="#top" class="brand"><img src="mark.svg" width="39" height="40" alt=""><span>Human Skills <em>Red List</em></span></a>
+   <nav aria-label="Project"><a href="#registry" data-t="registry">Registry</a><a href="#statistics" data-t="stats">Statistics</a><a href="#method" data-t="method">Methodology</a></nav>
+   <div class="actions"><button id="lang" type="button" aria-label="切换到中文">中文</button><button type="button" class="primary add" data-add><span aria-hidden="true">+</span><span class="long" data-t="add">Submit a skill</span><span class="short" data-t="short">Submit</span></button></div>
+  </div>
+ </header>
+ <main class="wrap">
+  <section class="hero" aria-labelledby="quote">
+   <div class="intro">
+    <div class="kicker"><i></i><span data-t="kicker">An open research project</span></div>
+    <h1 id="quote" lang="en">Thirty years from now, <br>who will remember what <br>we once did <em>for ourselves?</em></h1>
+    <p data-t="intro">Who writes the first draft, traces the bug, or forms the hypothesis? Help document the skills we still practice in the age of AI.</p>
+    <div class="hero-links"><a href="#registry" class="ink-button"><span data-t="explore">Explore skills</span> <span aria-hidden="true">↓</span></a><a href="#method" class="quiet"><span data-t="how">How it works</span> <span aria-hidden="true">↗</span></a></div>
+   </div>
+   <div class="art" aria-hidden="true"><canvas id="print" width="1500" height="1200"></canvas></div>
+  </section>
+  <section id="registry" class="section">
+   <div class="heading"><h2><span data-t="section">Skill registry</span> <span id="total"></span></h2>
+    <div class="filters"><label class="search"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input type="search" id="query" aria-label="Search skills" placeholder="Search skills"></label><label class="select"><select id="field" aria-label="Filter by field"></select></label></div>
+   </div>
+   <div id="levels" class="switcher"></div>
+   <div id="catalogue" class="grid"></div>
+   <div class="after"><div><span id="summary" role="status"></span><span class="interpret" data-t="interpret"></span></div><button id="more" class="secondary" type="button"></button></div>
+  </section>
+  <section id="statistics" class="section">
+   <div class="heading"><h2 data-t="openStats">Open statistics</h2><button id="csv" class="secondary" type="button" data-t="csv">Download CSV ↓</button></div>
+   <p class="lead" data-t="statsIntro"></p>
+   <div class="filters"><label class="select"><select id="stats-field" aria-label="Filter statistics by field"></select></label><label class="select"><select id="stats-skill" aria-label="Filter statistics by skill"></select></label></div>
+   <div id="numbers" aria-live="polite"></div>
+   <p class="note" id="caveat"></p>
+  </section>
+  <section id="method" class="section">
+   <div class="heading"><h2 data-t="method">Methodology</h2><span class="mono">HSRL · v1.0</span></div>
+   <div id="principles"></div>
+   <button type="button" class="primary add" data-add><span aria-hidden="true">+</span> <span data-t="add">Submit a skill</span></button>
+  </section>
+ </main>
+ <footer class="wrap"><a href="../" data-t="home">← Zijian Chen</a><a href="reports.json" download data-t="json">Reviewed data · JSON ↓</a><a href="https://github.com/zijianchen98/zijianchen98.github.io/issues?q=is%3Aissue%20%22%5BHSRL%5D%22%20in%3Atitle" target="_blank" rel="noopener noreferrer" data-t="issues">Submissions ↗</a><a href="#top" data-t="back">Back to top ↑</a></footer>
+ <dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head"><h2 id="sheet-title"></h2><button type="button" class="close" aria-label="Close">×</button></div>
+  <div id="content"></div>
+ </dialog>
+ <noscript>Enable JavaScript for the registry and contribution form. <a href="reports.json">Reviewed data</a></noscript>
+</body>
+</html>
