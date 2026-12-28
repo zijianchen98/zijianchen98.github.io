@@ -1,0 +1,78 @@
+/* A small entry to the independent project. Theme rules stay local to this link. */
+a.hsrl-feature {
+  --hsrl-paper: #fcf9f4;
+  --hsrl-border: #e6dcd2;
+  --hsrl-ink: #252321;
+  --hsrl-red: #b53124;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin: 1.25rem 0 1.5rem;
+  padding: 15px 19px 15px 11px;
+  background: var(--hsrl-paper);
+  border: 1px solid var(--hsrl-border);
+  border-radius: 8px;
+  color: var(--hsrl-ink);
+  text-decoration: none;
+  transition: border-color .15s;
+}
+html[data-theme="dark"] a.hsrl-feature {
+  --hsrl-paper: #282524;
+  --hsrl-border: #55413c;
+  --hsrl-ink: #f9f5ef;
+  --hsrl-red: #ff9987;
+}
+a.hsrl-feature:is(:focus-visible,:hover) {
+  color: var(--hsrl-ink);
+  text-decoration: none;
+  border-color: var(--hsrl-red);
+}
+a.hsrl-feature:focus-visible { outline: 2px solid var(--hsrl-red); outline-offset: 3px; }
+.hsrl-feature .hsrl-thumb { display: block; width: 100%; height: auto; }
+html[data-theme="dark"] .hsrl-feature .hsrl-thumb { filter: brightness(1.5) saturate(.86); }
+.hsrl-title {
+  display: block;
+  color: var(--hsrl-ink);
+  font: bold 1.42rem/1.22 Georgia, "Times New Roman", serif;
+  letter-spacing: -.035em;
+}
+.hsrl-title em { color: var(--hsrl-red); }
+.hsrl-teaser { display: block; margin-top: .22rem; font: 400 .91rem/1.4 Roboto, Arial, sans-serif; }
+.hsrl-cta {
+  display: inline-flex;
+  gap: 11px;
+  justify-content: center;
+  align-items: center;
+  white-space: nowrap;
+  color: white;
+  font: 500 .9rem/1 Roboto, Arial, sans-serif;
+  background: #b53124;
+  border-radius: 5px;
+  padding: 11px 15px;
+}
+.hsrl-cta span { color: inherit; font-size: 1.15rem; }
+.hsrl-feature:is(:focus-visible,:hover) .hsrl-cta { background: #8f251c; }
+@media (min-width: 768px) and (max-width: 900px) {
+  a.hsrl-feature { grid-template-columns: 62px minmax(0,1fr) auto; gap: 10px; padding-right: 12px; }
+  .hsrl-title { font-size: 1.18rem; }
+  .hsrl-cta { padding-inline: 12px; }
+}
+@media (max-width: 767px) {
+  a.hsrl-feature {
+    grid-template-columns: 62px minmax(0, 1fr);
+    padding: 15px 14px 15px 7px;
+    gap: 8px 10px;
+  }
+  .hsrl-feature .hsrl-thumb { align-self: start; margin-top: 4px; }
+  .hsrl-title { font-size: 1.24rem; }
+  .hsrl-cta { grid-column: 2; justify-self: start; padding: 8px 12px; }
+}
+@media (max-width: 375px) {
+  a.hsrl-feature { grid-template-columns: 44px minmax(0,1fr); }
+  .hsrl-title { font-size: 1.12rem; }
+}
+@media (max-width: 575px) {
+  .clearfix:has(> .hsrl-feature) { display: flex; flex-direction: column; }
+  a.hsrl-feature { order: -1; margin: 0 0 1.25rem; }
+}
