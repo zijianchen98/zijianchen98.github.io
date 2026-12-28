@@ -1,6 +1,5 @@
 'use strict';
 function contribute(initial='',field=''){
-  if(initial.startsWith('unlisted-')){field=initial.slice(9);initial='new';}
   const descriptions=[
     ['I made the first attempt, including without AI.','我先尝试，包括全程没用 AI。'],
     ['AI went first. I independently checked the reasoning or evidence.','AI 先做，我独立核查了推理或证据。'],
@@ -16,7 +15,7 @@ function contribute(initial='',field=''){
     '<div id="progress"></div><div id="check" role="status"></div></fieldset>'+
     '<p class="note">'+t('No account needed. Report each set only once. Leave out private details. Proposed names are reviewed before listing.','无需登录，每组经历请只提交一次。请勿填写个人信息，新增技能名称审核后才会公开。')+'</p>'+
     '<label class="consent"><input name="consent" type="checkbox" required><span>'+
-    t('I agree to include my counts in public totals. A group with one report reveals those counts.','我同意将次数计入公开汇总。若某组只有一份记录，汇总就会显示该份记录的次数。')+'</span></label>'+
+    t('I agree to include my counts in the public chart. A group with one report can reveal my distribution.','我同意将次数计入公开图表。若某组只有一份记录，图表会反映该份记录的分布。')+'</span></label>'+
     '<p class="error" role="alert" id="form-error"></p><button class="primary" type="submit">'+t('Submit report','确认提交')+'</button></form>');
   const form=$('report'), f=form.elements;
   options(f.skill,[['new',t('+ Propose a new skill','＋ 提议新技能')],...skills.map(s=>[s.key,local(s.title)])],t('Select a skill','选择技能'));
@@ -121,13 +120,12 @@ function problem(err){
 }
 function confirmation(data,receipt){
   const proposed=data.key==='new';
-  const key=proposed?'unlisted-'+data.field:data.key;
-  const rows=filtered(key), n=totalReports(rows);
+  const key=proposed?'':data.key;
   const name=proposed?t('Proposed skills · ','新增待审 · ')+local(fields[data.field]):local(skills.find(s=>s.key===key).title);
   openSheet(t('Report counted','已计入统计'),'<div id="saved" role="status"><p>'+
-    t('Your ten attempts are included below.','下方汇总已包含你的十次经历。')+
+    t('Your ten attempts are included in the chart.','你的十次经历已计入统计图。')+
     (proposed?t(' Your suggested title stays private until reviewed.',' 新技能按领域汇总，名称审核后才公开。'):'')+'</p></div>'+
-    '<h3>'+safe(name)+'</h3><p>'+rowCount(n)+'</p>'+graph(rows)+
+    '<h3>'+safe(name)+'</h3>'+
     '<p class="note">'+t('Save this private withdrawal code. Anyone with the code can remove this report.','请保存私人撤回码，持有此码的人可以撤回本条记录。')+'</p>'+
     '<div class="receipt"><code id="code"></code><button type="button" id="copy-code">'+t('Copy','复制')+'</button></div>'+
     '<div class="buttons"><button type="button" class="primary" id="view-stats">'+t('View statistics','查看统计')+'</button><button class="secondary" id="undo">'+t('Withdraw report','撤回本条')+'</button></div>');
