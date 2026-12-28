@@ -14,6 +14,7 @@ const copy = {
   intro:['Who writes the first draft, traces the bug, or forms the hypothesis? Help document the skills we still practice in the age of AI.','当 AI 开始替我们写第一稿、查找错误、提出假设，我们还会亲手练习哪些技能？一起为三十年后的人留下一份记录。'],
   explore:['Explore skills','浏览名录'],how:['How it works','了解方法'],section:['Skill registry','技能名录'],
   openStats:['Live statistics','实时统计'],
+  contributions:['Community bulletin','投稿播报'],allActivity:['All','全部'],otherActivity:['Other only','仅看「其他」'],
   statsIntro:['Each submission covers ten attempts at one task. One person can submit more than once.','每份记录包含同一项任务的十次经历。同一人可以提交多份记录。'],
   submitted:['Total submissions','有效提交份数'],attempts:['Reported attempts','任务总次数'],
   skillsReported:['Skills with reports','覆盖技能数'],fieldsReported:['Fields with reports','覆盖领域数'],
@@ -69,6 +70,7 @@ function render(initial=false){
   if(selected)$('stats-skill').value=selected.key;
   $('labels').innerHTML=headings.map((label,i)=>'<span class="dot tier'+[3,2,1][i]+'">'+local(label)+'</span>').join('');
   $('caveat').textContent=t('Shares are rounded to whole percentages. A dash means no reports match the filters. Self-reports cannot establish skill loss.','图中显示所选范围内各类任务次数的占比，百分比取整。横线表示暂无记录。仅凭自报数据无法判断技能是否退化。');
+  contributions.render();
   refreshCharts();
 }
 function badge(s){
@@ -106,11 +108,11 @@ async function writeData(route,payload){
     if(!res.ok)throw Object.assign(Error('service'),{status:res.status});
     const result=await res.json();
     if(result.ok!==true)throw Error('Unconfirmed');
-    if(route!=='status')refreshCharts();
+    if(route!=='status'){refreshCharts();contributions.refresh(true);}
     return result;
   }finally{clearTimeout(timer);writing=false;syncStatus();}
 }
-$('refresh').onclick=refreshCharts;
+$('refresh').onclick=()=>{refreshCharts();contributions.refresh(true);};
 $('period').onclick=e=>{
   const n=Number(e.target.closest('button')?.dataset.days);
   if(n===7||n===30)loadOverview(n);
@@ -179,6 +181,7 @@ $('catalogue').onclick=e=>{
 };
 $('stats-field').onchange=()=>{statsOptions();stats();};
 $('stats-skill').onchange=stats;
+const contributions=createContributions();
 render(true);
 if(location.hash==='#statistics'&&params.has('skill')){
   window.addEventListener('load',()=>{if($('stats-skill').value)$('practice').scrollIntoView({block:'center',behavior:'instant'});},{once:true});

@@ -312,3 +312,67 @@ html:lang(zh) #metrics span,html:lang(zh) #by-field button{font-size:.94rem}
  #metrics span,html:lang(zh) #metrics span{font-size:.865rem}
  .plot-header{flex-wrap:wrap}
 }
+
+/* One quiet, stationary bulletin. All lines share a grid cell, so longer
+   translations reserve their own space without moving the charts below. */
+#contributions{border:1px solid #ded8ca;border-radius:10px;background:#f6f3ea;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:clamp(16px,2.5vw,38px);padding:18px clamp(16px,2vw,28px);margin:24px 0 0;scroll-margin-top:24px}
+#contributions svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#contributions h3{display:flex;align-items:center;gap:10px;font-size:clamp(20px,1.65vw,23px);line-height:1.25;letter-spacing:-.02em}
+#contributions h3 svg{color:var(--accent);width:29px;height:29px;overflow:visible}
+#bulletin-scope{display:flex;align-items:center;gap:16px;padding-left:39px;margin-top:3px}
+#bulletin-scope button{transition:none;font-size:.925rem;font-weight:490;color:var(--soft);line-height:1.5;padding:4px 0 3px;border-bottom:1px solid transparent}
+#bulletin-scope button[aria-pressed=true]{color:var(--accent);border-color:currentColor;font-weight:600}
+#bulletin-scope button:hover{color:var(--accent)}
+#bulletin-copy{padding-left:clamp(18px,2.6vw,38px);border-left:1px solid #d8d3c6;min-height:54px;display:flex;align-items:center;min-width:0}
+#bulletin-open{display:grid;width:100%;text-align:left;font-size:clamp(1rem,1.3vw,1.125rem);line-height:1.6;color:#54544c;overflow-wrap:anywhere;min-width:0}
+#bulletin-open>span{grid-area:1/1;min-width:0;text-wrap:balance;align-self:center;opacity:0;visibility:hidden}
+#bulletin-open>span.current{opacity:1;visibility:visible}
+#bulletin-open strong{font:560 1.19em/1.35 var(--serif);letter-spacing:-.015em;color:var(--ink)}
+#bulletin-open em{color:#995023;font-style:normal;font-weight:600}
+#bulletin-open svg{height:.9em;width:.9em;vertical-align:baseline;margin-left:.24em;color:var(--accent)}
+#bulletin-open:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#bulletin-nav{display:flex;align-items:center;gap:4px}
+#bulletin-nav button{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;color:var(--ink)}
+#bulletin-nav button:hover{background:#e9e4d7}
+#bulletin-nav svg{width:19px;height:19px}
+#bulletin-auto{border:1px solid #cfcabb}
+#bulletin-auto .pause{stroke-width:2.7}
+#bulletin-auto .play{fill:currentColor}
+#bulletin-auto:not(.paused) .play,#bulletin-auto.paused .pause{display:none}
+#bulletin-index{font-size:.9rem;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:5px}
+html:lang(zh) #contributions h3{letter-spacing:.025em}
+html:lang(zh) #bulletin-scope{gap:13px}
+html:lang(zh) #bulletin-scope button{font-size:.86rem}
+html:lang(zh) #bulletin-open{font-size:1rem;line-height:1.9}
+html:lang(zh) #bulletin-open strong{letter-spacing:.01em;font:590 1.12em/1.65 var(--sans)}
+#bulletin-open .verb{white-space:nowrap}
+html:lang(zh) #bulletin-open svg{margin-left:0;vertical-align:-.08em}
+@media(prefers-reduced-motion:no-preference){
+ #bulletin-open>span.current{animation:bulletin-in .35s ease-out}
+ @keyframes bulletin-in{from{opacity:0}to{opacity:1}}
+}
+@media(max-width:960px){
+ #contributions{grid-template-columns:minmax(0,1fr) auto;row-gap:13px;padding:16px 20px}
+ .bulletin-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 15px}
+ #bulletin-scope{padding-left:0;margin:0}
+ #bulletin-copy{padding:0;border:0;min-height:36px}
+ #bulletin-copy:has(+[hidden]){grid-column:1/-1}
+}
+@media(max-width:600px){
+ #contributions{grid-template-columns:1fr;margin-top:18px;padding:14px 16px;gap:12px}
+ #contributions h3{font-size:1.15rem;gap:7px}
+ #contributions h3 svg{width:23px;height:23px}
+ #bulletin-scope{gap:13px}
+ #bulletin-scope button{font-size:.88rem}
+ #bulletin-open{font-size:1rem;line-height:1.55}
+ #bulletin-open strong{font-size:1.1em}
+ html:lang(zh) #bulletin-open{font-size:.955rem}
+ #bulletin-nav{border-top:1px solid var(--line);padding-top:8px;gap:5px}
+ #bulletin-nav button{width:37px;height:37px}
+ #bulletin-index{margin-right:auto}
+}
+@media(max-width:380px){
+ #contributions{padding:12px}
+ #contributions h3{font-size:1.09rem}
+ #bulletin-scope,html:lang(zh) #bulletin-scope{gap:10px}
+}

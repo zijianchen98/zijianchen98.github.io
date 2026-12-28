@@ -21,13 +21,14 @@
   <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-serif-4-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=stats1">
+  <link rel="stylesheet" href="style.css?v=activity1">
   <meta name="robots" content="index,follow">
   <script src="print.js" defer></script>
-  <script src="guide.js?v=stats1" defer></script>
-  <script src="statistics.js?v=stats1" defer></script>
-  <script src="app.js?v=stats1" defer></script>
-  <script src="submit.js?v=stats1" defer></script>
+  <script src="guide.js?v=activity1" defer></script>
+  <script src="statistics.js?v=activity1" defer></script>
+  <script src="activity.js?v=activity1" defer></script>
+  <script src="app.js?v=activity1" defer></script>
+  <script src="submit.js?v=activity1" defer></script>
 </head>
 <body id="top">
  <a class="skip" href="#registry" data-t="skip">Skip to the registry</a>
@@ -70,6 +71,38 @@
      <div><span id="active-skills" data-t="skillsReported"></span><canvas width="300" height="112" role="img" aria-labelledby="active-skills"></canvas></div>
      <div><span id="active-fields" data-t="fieldsReported"></span><canvas width="300" height="112" role="img" aria-labelledby="active-fields"></canvas></div>
     </div>
+    <section id="contributions" aria-labelledby="bulletin-title">
+     <div class="bulletin-head">
+      <h3 id="bulletin-title">
+       <svg viewBox="0 0 32 32" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+         <path d="M10 12c4 0 8-2.5 13-6v20c-5-3.5-9-6-13-6H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h4Zm0 0v8M6.5 20l2.2 7H13l-2.2-7M27 16h3m-3.5-5.5 2-2m-2 13 2 2"/>
+        </g>
+       </svg>
+       <span data-t="contributions">Community bulletin</span>
+      </h3>
+      <div id="bulletin-scope" role="group" aria-labelledby="bulletin-title">
+       <button type="button" data-scope="all" aria-pressed="true" data-t="allActivity">All</button>
+       <button type="button" data-scope="other" aria-pressed="false" data-t="otherActivity">Other only</button>
+      </div>
+     </div>
+     <div id="bulletin-copy">
+      <p id="bulletin-message" class="note" role="status"></p>
+      <button id="bulletin-open" type="button" hidden></button>
+     </div>
+     <div id="bulletin-nav" hidden>
+      <span id="bulletin-index" aria-hidden="true"></span>
+      <button id="bulletin-prev" type="button" aria-controls="bulletin-copy" aria-label="Previous skill">
+       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+      </button>
+      <button id="bulletin-auto" type="button" aria-controls="bulletin-copy" aria-label="Pause updates">
+       <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M7 5v10M13 5v10"/><path class="play" d="M6.5 4.5 15 10l-8.5 5.5Z"/></svg>
+      </button>
+      <button id="bulletin-next" type="button" aria-controls="bulletin-copy" aria-label="Next skill">
+       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5"/></svg>
+      </button>
+     </div>
+    </section>
     <div class="graphs">
      <div class="trend">
       <div class="plot-header">
