@@ -9,6 +9,10 @@ const t = (en,cn) => zh ? cn : en;
 const local = words => t(...words);
 const safe = str => String(str).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const copy = {
+  sourceTitle:['Where did the 100 tasks come from?','这 100 项任务从哪里来？'],
+  sourceDetails:['The illustration credited to Wang Jie and shared by @GenAI_is_real on 28 December 2026 inspired 92 new entries. Eight topics already had a place here. We chose one repeatable decision for each topic. For example, flying a plane became reassessing a flight plan. The illustration is labeled “For illustration only.” We use only the topics. The protection labels are our editorial choices, and the charts count contributions alone.','这组任务参考了 @GenAI_is_real 于 2026 年 12 月 28 日分享、署名 Wang Jie 的示意图。8 个主题沿用已有条目，92 个主题新增收录。每个主题都聚焦一个可反复回顾的判断，例如把“驾驶飞机”具体到“复核飞行计划”。原图注明仅作示意。名录只参考选题，保护标签由项目独立拟定，统计图只计入参与者的记录。'],
+  sourceNote:['Who goes first, you or AI? Explore 100 tasks from coding to childcare. Only participant reports count toward the charts.','从写代码到照看幼儿，你会先自己试，还是先问 AI？专题收录 100 项任务，原图分级不计入统计。'],
+  original:['Source illustration · Wang Jie','查看原图 · Wang Jie'],
   interpret:['Priorities are proposals, not risk estimates.','保护等级是项目倡议，不代表风险测算结果。'],short:['Submit','投稿'],skip:['Skip to the registry','跳到技能名录'],registry:['Registry','技能名录'],stats:['Statistics','公开统计'],
   method:['Methodology','统计方法'],add:['Submit a skill','提交记录'],kicker:['An open research project','人类技能濒危名录 · 开放研究项目'],
   intro:['Replying to a friend, planning dinner, checking a claim. Which parts do you still do yourself? Help record how these everyday skills change with AI.','回朋友的消息、决定晚饭做什么、核实网上的一条消息。哪些事你还会先自己试一试？一起记录 AI 时代我们仍在练习的技能。'],
@@ -28,8 +32,10 @@ const copy = {
 const counts = ['first','assisted','delegated'];
 const headings = [['Human first','人先做'],['AI first, checked','AI 先做，独立核对'],['AI first, unchecked','AI 先做，未独立核对']];
 const previewSize=9;
-let filter=-1, expanded=false;
+let collection=params.get('collection')==='100'&&!params.has('skill');
+let filter=-1, expanded=collection;
 let skills = guide.slice();
+const collectionSkills=Array.from(taskCollection.keys(),key=>guide.find(s=>s.key===key));
 function options(el,choices,placeholder){
   const old = el.value;
   el.replaceChildren(new Option(placeholder,''), ...choices.map(([value,label])=>new Option(label,value)));
@@ -71,10 +77,10 @@ function render(initial=false){
   fieldOptions($('field'),t('All '+fieldCount+' fields','全部 '+fieldCount+' 个领域'));
   fieldOptions($('stats-field'),t('All fields','所有领域'));
   $('principles').innerHTML=methods.map(([q,a])=>'<details><summary>'+local(q)+'</summary><p>'+local(a)+'</p></details>').join('');
-  $('total').textContent=skills.length;
   const tiers=[-1,1,2,3];
   if (skills.some(s=>s.tier===0)) tiers.push(0);
   $('levels').innerHTML=tiers.map(n=>'<button type="button" data-tier="'+n+'" class="'+(n<0?'':'dot tier'+n)+'">'+(n===-1?t('All skills','全部'):local(priorities[n]))+'</button>').join('');
+  $('levels').insertAdjacentHTML('beforeend','<button type="button" id="hundred" aria-controls="source-note catalogue"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>'+t('100 tasks','百项任务专题')+'</button>');
   const selected=initial&&skills.find(s=>s.key===params.get('skill'));
   if(initial){
     const field=selected?.field||params.get('field');
@@ -95,18 +101,25 @@ function badge(s){
   return '<span class="tag dot tier'+s.tier+'">'+local(priorities[s.tier])+'</span>';
 }
 function catalogue(){
-  for(const b of $('levels').children) b.setAttribute('aria-pressed', Number(b.dataset.tier)===filter);
+  for(const b of $('levels').querySelectorAll('[data-tier]')){
+    const tier=Number(b.dataset.tier);
+    b.setAttribute('aria-pressed', tier===filter&&(!collection||tier!==-1));
+  }
+  $('total').textContent=collection?collectionSkills.length+' / '+skills.length:skills.length;
+  $('hundred').setAttribute('aria-pressed',collection);
+  $('source-note').hidden=!collection;
   const terms=$('query').value.trim().toLowerCase().split(/\s+/);
   const field=$('field').value;
-  const shown=skills.filter(s=>{
+  const pool=collection?collectionSkills:skills;
+  const shown=pool.filter(s=>{
     if((field&&s.field!==field)||(filter>=0&&s.tier!==filter))return false;
-    const text=[...s.title,...s.summary,...fields[s.field],s.key,s.keywords].join(' ').toLowerCase();
+    const text=[...s.title,...s.summary,...fields[s.field],s.key,s.keywords,taskCollection.get(s.key)].join(' ').toLowerCase();
     return terms.every(term=>text.includes(term));
   });
   const part=expanded ? shown : shown.slice(0,previewSize);
   $('catalogue').innerHTML=part.map(s=>{
     const action=t('View details','查看详情');
-    const art=s.community?'<img class="plate" src="mark.svg" alt="">':'<svg class="plate" viewBox="0 0 120 100" aria-hidden="true"><use href="plates.svg?v=registry50#'+s.key+'"/></svg>';
+    const art=s.community?'<img class="plate" src="mark.svg" alt="">':'<svg class="plate" viewBox="0 0 120 100" aria-hidden="true"><use href="plates.svg?v=tasks142a#'+s.key+'"/></svg>';
     return '<article>'+badge(s)+art+'<div class="field">'+safe(local(fields[s.field]))+'</div>'+
       '<h3><button type="button" data-key="'+safe(s.key)+'">'+safe(local(s.title))+'</button></h3>'+
       '<p>'+safe(local(s.summary))+'</p><div class="labelrow"><span>'+action+'</span><span class="arrow" aria-hidden="true">↗</span></div></article>';
@@ -179,10 +192,32 @@ $('lang').onclick=()=>{
   history.replaceState(null,'',url);
   render();
 };
-$('query').oninput=$('field').onchange=()=>{expanded=false;catalogue();};
+$('query').oninput=$('field').onchange=()=>{expanded=collection;catalogue();};
+function setCollection(enabled){
+  collection=enabled;
+  const url=new URL(location.href);
+  if(enabled)url.searchParams.set('collection','100');
+  else url.searchParams.delete('collection');
+  if(url.searchParams.has('skill')){
+    url.searchParams.delete('skill');
+    url.searchParams.delete('field');
+    $('field').value=$('query').value='';
+  }
+  url.hash='registry';
+  history.replaceState(null,'',url);
+}
 $('levels').onclick=e=>{
+  if(e.target.closest('#hundred')){
+    setCollection(!collection);
+    filter=-1;expanded=collection;
+    catalogue();return;
+  }
   const b=e.target.closest('[data-tier]');
-  if(b){filter=Number(b.dataset.tier);expanded=false;catalogue();}
+  if(b){
+    filter=Number(b.dataset.tier);
+    if(filter===-1&&collection)setCollection(false);
+    expanded=collection;catalogue();
+  }
 };
 $('more').onclick=()=>{
   expanded=!expanded;
@@ -194,6 +229,7 @@ $('catalogue').onclick=e=>{
   if(e.target.closest('[data-status]'))return $('check-status').click();
   if(e.target.closest('[data-clear]')){
     filter=-1;expanded=false;
+    if(collection)setCollection(false);
     $('field').value=$('query').value='';
     catalogue();$('query').focus();
   }

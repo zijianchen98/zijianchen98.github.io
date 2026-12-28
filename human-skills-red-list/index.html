@@ -21,14 +21,14 @@
   <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-serif-4-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=registry50">
+  <link rel="stylesheet" href="style.css?v=tasks142a">
   <meta name="robots" content="index,follow">
   <script src="print.js" defer></script>
-  <script src="guide.js?v=registry50" defer></script>
-  <script src="statistics.js?v=registry50" defer></script>
+  <script src="guide.js?v=tasks142a" defer></script>
+  <script src="statistics.js?v=tasks142a" defer></script>
   <script src="activity.js?v=activity1" defer></script>
-  <script src="app.js?v=registry50" defer></script>
-  <script src="submit.js?v=registry50" defer></script>
+  <script src="app.js?v=tasks142a" defer></script>
+  <script src="submit.js?v=tasks142a" defer></script>
 </head>
 <body id="top">
  <a class="skip" href="#registry" data-t="skip">Skip to the registry</a>
@@ -54,6 +54,10 @@
     <div class="filters"><label class="search"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input type="search" id="query" aria-label="Search skills" placeholder="Search skills"></label><label class="select"><select id="field" aria-label="Filter by field"></select></label></div>
    </div>
    <div id="levels" class="switcher"></div>
+   <div id="source-note" hidden>
+    <p data-t="sourceNote"></p>
+    <a href="https://x.com/GenAI_is_real/status/2137428417171857589" target="_blank" rel="noopener noreferrer" data-t="original"></a>
+   </div>
    <div id="catalogue" class="grid"></div>
    <div class="after"><div><span id="summary" role="status"></span><span class="interpret" data-t="interpret"></span></div><button id="more" aria-controls="catalogue" class="secondary" type="button"></button></div>
   </section>
@@ -138,8 +142,11 @@
    </div>
   </section>
   <section id="method" class="section">
-   <div class="heading"><h2 data-t="method">Methodology</h2><span class="mono">HSRL · v1.0</span></div>
+   <div class="heading"><h2 data-t="method">Methodology</h2><span class="mono">HSRL · v1.1</span></div>
    <div id="principles"></div>
+   <details class="source-credit"><summary data-t="sourceTitle"></summary>
+    <p><span data-t="sourceDetails"></span> <a href="https://x.com/GenAI_is_real/status/2137428417171857589" target="_blank" rel="noopener noreferrer"><cite>Humans vs. AI Across 100 Tasks</cite> · @GenAI_is_real</a></p>
+   </details>
    <button type="button" class="primary add" data-add><span aria-hidden="true">+</span> <span data-t="add">Submit a skill</span></button>
   </section>
  </main>
