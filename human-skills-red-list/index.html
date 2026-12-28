@@ -18,12 +18,12 @@
   <meta property="og:url" content="https://zijianchen98.github.io/human-skills-red-list/">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=live1">
   <meta name="robots" content="index,follow">
   <script src="print.js" defer></script>
-  <script src="guide.js" defer></script>
-  <script src="app.js" defer></script>
-  <script src="submit.js" defer></script>
+  <script src="guide.js?v=live1" defer></script>
+  <script src="app.js?v=live1" defer></script>
+  <script src="submit.js?v=live1" defer></script>
 </head>
 <body id="top">
  <a class="skip" href="#registry" data-t="skip">Skip to the registry</a>
@@ -53,9 +53,10 @@
    <div class="after"><div><span id="summary" role="status"></span><span class="interpret" data-t="interpret"></span></div><button id="more" class="secondary" type="button"></button></div>
   </section>
   <section id="statistics" class="section">
-   <div class="heading"><h2 data-t="openStats">Open statistics</h2><button id="csv" class="secondary" type="button" data-t="csv">Download CSV ↓</button></div>
+   <div class="heading"><h2 data-t="openStats">Open statistics</h2><button id="csv" class="secondary" type="button" data-t="csv">Download CSV</button></div>
    <p class="lead" data-t="statsIntro"></p>
    <div class="filters"><label class="select"><select id="stats-field" aria-label="Filter statistics by field"></select></label><label class="select"><select id="stats-skill" aria-label="Filter statistics by skill"></select></label></div>
+   <div class="sync-row"><span id="sync"></span><button type="button" id="refresh" data-t="refresh">Refresh</button></div>
    <div id="numbers" aria-live="polite"></div>
    <p class="note" id="caveat"></p>
   </section>
@@ -65,11 +66,11 @@
    <button type="button" class="primary add" data-add><span aria-hidden="true">+</span> <span data-t="add">Submit a skill</span></button>
   </section>
  </main>
- <footer class="wrap"><a href="../" data-t="home">← Zijian Chen</a><a href="reports.json" download data-t="json">Reviewed data · JSON ↓</a><a href="https://github.com/zijianchen98/zijianchen98.github.io/issues?q=is%3Aissue%20%22%5BHSRL%5D%22%20in%3Atitle" target="_blank" rel="noopener noreferrer" data-t="issues">Submissions ↗</a><a href="#top" data-t="back">Back to top ↑</a></footer>
+ <footer class="wrap"><a href="../" data-t="home">← Zijian Chen</a><button id="json" disabled type="button" data-t="json">Aggregate JSON</button><button id="withdraw" type="button" data-t="withdraw">Withdraw a report</button><a href="#top" data-t="back">Back to top ↑</a></footer>
  <dialog id="sheet" aria-labelledby="sheet-title">
   <div class="sheet-head"><h2 id="sheet-title"></h2><button type="button" class="close" aria-label="Close">×</button></div>
   <div id="content"></div>
  </dialog>
- <noscript>Enable JavaScript for the registry and contribution form. <a href="reports.json">Reviewed data</a></noscript>
+ <noscript>Enable JavaScript for the registry and contribution form.</noscript>
 </body>
 </html>

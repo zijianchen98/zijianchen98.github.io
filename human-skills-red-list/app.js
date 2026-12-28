@@ -13,10 +13,10 @@ const copy = {
   method:['Methodology','统计方法'],add:['Submit a skill','提交记录'],kicker:['An open research project','人类技能濒危名录 · 开放研究项目'],
   intro:['Who writes the first draft, traces the bug, or forms the hypothesis? Help document the skills we still practice in the age of AI.','当 AI 开始替我们写第一稿、查找错误、提出假设，我们还会亲手练习哪些技能？一起为三十年后的人留下一份记录。'],
   explore:['Explore skills','浏览名录'],how:['How it works','了解方法'],section:['Skill registry','技能名录'],
-  openStats:['Open statistics','公开统计'],csv:['Download CSV ↓','下载 CSV ↓'],
-  statsIntro:['Who went first in the last ten attempts? Each reviewed report covers ten occasions on which one person performed the same task.','最近十次，谁先动手？每条审核通过的记录代表一个人最近十次完成同一项任务的经历。'],
-  home:['← Zijian Chen','← 返回个人主页'],json:['Reviewed data · JSON ↓','审核数据 · JSON ↓'],
-  issues:['Submissions ↗','查看公开投稿 ↗'],back:['Back to top ↑','回到顶部 ↑']
+  openStats:['Live statistics','实时统计'],csv:['Download CSV','下载 CSV'],
+  statsIntro:['Who went first in the last ten attempts? Each report covers ten occasions on which one person performed the same task.','最近十次，谁先动手？每份记录代表一个人最近十次完成同一项任务的经历。'],
+  home:['← Zijian Chen','← 返回个人主页'],json:['Aggregate JSON','下载汇总 JSON'],
+  refresh:['Refresh','刷新'],withdraw:['Withdraw a report','撤回记录'],back:['Back to top ↑','回到顶部 ↑']
 };
 const counts = ['first','assisted','delegated'];
 const headings = [['Human first','人先做'],['AI first, checked','AI 先做，独立核对'],['AI first, unchecked','AI 先做，未独立核对']];
@@ -51,6 +51,7 @@ function render(){
   $('levels').innerHTML=tiers.map(n=>'<button type="button" data-tier="'+n+'" class="'+(n<0?'':'dot tier'+n)+'">'+(n===-1?t('All skills','全部'):local(priorities[n]))+'</button>').join('');
   catalogue();
   statsOptions();
+  syncStatus();
 }
 function badge(s){
   return '<span class="tag dot tier'+s.tier+'">'+local(priorities[s.tier])+'</span>';
@@ -66,7 +67,7 @@ function catalogue(){
      && [...s.title,...s.summary,...fields[s.field],s.key].join(' ').toLowerCase().includes(q));
   const part=expanded ? shown : shown.slice(0,6);
   $('catalogue').innerHTML=part.map(s=>{
-    const count=records ? rowCount(filtered(s.key).length) : t('View details','查看详情');
+    const count=records ? rowCount(totalReports(filtered(s.key))) : t('View details','查看详情');
     const art=s.tier?'<svg class="plate" viewBox="0 0 120 100" aria-hidden="true"><use href="plates.svg#'+s.key+'"/></svg>':'';
     return '<article>'+badge(s)+art+'<div class="field">'+local(fields[s.field])+'</div>'+
       '<h3><button type="button" data-key="'+safe(s.key)+'">'+safe(local(s.title))+'</button></h3>'+
@@ -77,7 +78,8 @@ function catalogue(){
   $('more').textContent=expanded?t('Show fewer ↑','收起 ↑'):t('View all '+shown.length+' skills ↓','查看全部 '+shown.length+' 项 ↓');
 }
 function statsOptions(){
-  options($('stats-skill'),skills.filter(s=>!$('stats-field').value||s.field===$('stats-field').value)
+  const proposals=(records||[]).filter(r=>r.key.startsWith('unlisted-')).map(r=>({key:r.key,field:r.field,title:['Proposed · '+fields[r.field][0],'新增待审 · '+fields[r.field][1]]}));
+  options($('stats-skill'),[...skills,...proposals].filter(s=>!$('stats-field').value||s.field===$('stats-field').value)
     .map(s=>[s.key,local(s.title)]),t('All skills','全部技能'));
   stats();
 }
@@ -92,67 +94,118 @@ function stack(values){
 function graph(rows){
   const vals = counts.map(prop=>rows.reduce((n,r)=>n+r[prop],0));
   return stack(vals)+'<div class="legend">'+vals.map((v,i)=>'<div><span class="dot tier'+[3,2,1][i]+'">'+local(headings[i])+'</span><b>'+
-    (100*v/(rows.length*10)).toFixed(1)+'%</b><span>'+t(v+' of '+rows.length*10,v+' / '+rows.length*10+' 次')+'</span></div>').join('')+'</div>';
+    (100*v/(totalReports(rows)*10)).toFixed(1)+'%</b><span>'+t(v+' of '+totalReports(rows)*10,v+' / '+totalReports(rows)*10+' 次')+'</span></div>').join('')+'</div>';
 }
 function stats(){
   $('csv').disabled=!records;
   $('caveat').textContent='';
   if(!records){
-    $('numbers').innerHTML=failed?'<div class="empty"><p>'+t('The data could not be loaded.','数据加载失败。')+'</p><button class="secondary" data-retry>'+t('Try again','重新加载')+'</button></div>':t('Loading reviewed reports…','正在读取审核记录…');
+    $('numbers').innerHTML=failed?'<div class="empty"><p>'+t('The data could not be loaded.','数据加载失败。')+'</p><button class="secondary" data-retry>'+t('Try again','重新加载')+'</button></div>':t('Loading totals…','正在读取统计…');
     return;
   }
-  const rows=selection(), n=rows.length;
-  const metrics=[[n,t('Reviewed reports','已审核记录')],[new Set(rows.map(r=>r.key)).size,t('Skills reported','有记录的技能')],[10*n,t('Task attempts','任务次数')]];
+  const rows=selection(), n=totalReports(rows);
+  const metrics=[[n,t('Reports','提交记录')],[rows.filter(r=>!r.key.startsWith('unlisted-')).length,t('Listed skills reported','有记录的在册技能')],[10*n,t('Task attempts','任务次数')]];
   $('numbers').innerHTML='<div class="numerals">'+metrics.map(([v,k])=>'<div><strong>'+v+'</strong><span>'+k+'</span></div>').join('')+'</div>'+
-   (n ? graph(rows) : '<div class="empty"><p>'+t('No reviewed reports here yet. Share the last ten times you used a skill.','此范围内还没有已审核记录。可以从你最近十次做同一件事的经历开始。')+'</p><button class="secondary" data-contribute>'+t('Contribute an observation','贡献第一条观察')+'</button></div>');
+   (n ? graph(rows) : '<div class="empty"><p>'+t('No reports here yet. Share the last ten times you used a skill.','此范围内还没有记录。可以从你最近十次做同一件事的经历开始。')+'</p><button class="secondary" data-contribute>'+t('Contribute an observation','贡献第一条观察')+'</button></div>');
+  const proposed=totalReports(rows.filter(r=>r.key.startsWith('unlisted-')));
   const date=n?rows.map(r=>r.date).sort().at(-1):'';
-  $('caveat').textContent=(n ? t('Latest report '+date+'. ','最新记录 '+date+'。'):'')+
+  $('caveat').textContent=(proposed?t('Reports for proposed skills included in totals: '+proposed+'. ','已计入 '+proposed+' 份新技能记录，名称审核后再展示。'):'')+(n ? t('Latest report '+date+'. ','最新记录 '+date+'。'):'')+
     (n>0 && n<10?t('Small sample. ','样本较少。'):'')+
-    t('Voluntary self-reports describe these attempts only. They cannot establish skill loss or represent a profession. CSV follows the filters.','自愿填报只描述这些经历，无法据此推断技能退化或代表整个职业。CSV 按当前范围导出。');
+    t('Voluntary self-reports describe these attempts only. They cannot establish skill loss or represent a profession. Downloads reflect the filters.','自愿填报只描述这些经历，无法据此推断技能退化或代表整个职业。下载内容按当前范围筛选。');
 }
-const columns=['id','key','skill','field',...counts,'date'];
-function download(){
+const endpoint='https://hsrl-zijianchen.arisenbadge512.chatgpt.site/v1';
+const columns=['key','skill','field','reports',...counts,'date'];
+const totalReports=rows=>rows.reduce((n,r)=>n+r.reports,0);
+let revision=0, fetching=false, writing=false, lastUpdate=null;
+function snapshot(rows){
+  const seen=new Set();
+  if(!Array.isArray(rows))throw Error('Expected an aggregate list');
+  return rows.map(r=>{
+    const skill=skills.find(s=>s.key===r.key);
+    if(!Object.hasOwn(fields,r.field)||seen.has(r.key)||
+      (skill?skill.field!==r.field:r.key!=='unlisted-'+r.field)||
+      !Number.isSafeInteger(r.reports)||r.reports<1||
+      !counts.every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)||
+      r.first+r.assisted+r.delegated!==10*r.reports||!/^\d{4}-\d\d-\d\d$/.test(r.date))throw Error('Invalid totals');
+    seen.add(r.key);
+    return {key:r.key,skill:skill?skill.title[0]:'Unlisted skills',field:r.field,reports:r.reports,
+      first:r.first,assisted:r.assisted,delegated:r.delegated,date:r.date};
+  });
+}
+async function requestData(route,payload){
+  const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),12000);
+  try{
+    const opts={signal:controller.signal,referrerPolicy:'no-referrer',cache:'no-store',credentials:'omit',redirect:'error'};
+    if(payload)Object.assign(opts,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)});
+    const res=await fetch(endpoint+'/'+route,opts);
+    if(!res.ok)throw Object.assign(Error('service'),{status:res.status});
+    const result=await res.json();
+    if(payload && result.ok!==true)throw Error('Unconfirmed');
+    return snapshot(result.rows);
+  }finally{clearTimeout(timer);}
+}
+function syncStatus(){
+  const time=lastUpdate?.toLocaleTimeString(t('en-GB','zh-CN'),{hour12:false});
+  const el=$('sync');
+  el.classList.toggle('error',failed);
+  el.textContent=failed?(time?t('Offline · last sync '+time,'同步失败 · 上次更新 '+time):t('Cannot reach the data service','暂时无法连接统计服务')):
+    (time?t('Updated '+time+' · refreshes every 15s',time+' 已同步 · 每 15 秒自动刷新'):t('Connecting…','正在连接…'));
+  $('json').disabled=!records;
+  $('refresh').disabled=writing||fetching;
+}
+function accept(rows){
+  const changed=failed||JSON.stringify(rows)!==JSON.stringify(records);
+  records=rows;failed=false;lastUpdate=new Date();
+  if(changed){
+    statsOptions();
+    for(const b of document.querySelectorAll('article [data-key]')){
+      b.closest('article').querySelector('.labelrow span').textContent=rowCount(totalReports(filtered(b.dataset.key)));
+    }
+    const detail=$('detail-count');
+    if(detail)detail.innerHTML=detailCount(detail.dataset.skill);
+  }
+  syncStatus();
+}
+async function loadReports(){
+  if(writing||fetching)return;
+  const start=revision;
+  fetching=true;
+  if(!records)stats();
+  syncStatus();
+  try{
+    const rows=await requestData('stats');
+    if(revision===start)accept(rows);
+  }catch{
+    if(revision===start){failed=true;if(!records)stats();}
+  }finally{fetching=false;syncStatus();}
+}
+async function writeData(route,payload){
+  if(writing)throw Error('Busy');
+  writing=true;revision++;syncStatus();
+  try{accept(await requestData(route,payload));}
+  finally{writing=false;syncStatus();}
+}
+function exportFile(json=false){
   if(!records)return;
-  const lines=selection().map(r=>columns.map(c=>{
-    let s=String(r[c]);
-    if(/^\s*[=+@-]/.test(s)) s="'"+s;
-    return '"'+s.replaceAll('"','""')+'"';
-  }).join(','));
-  const csv='\uFEFF'+[columns.join(','),...lines].join('\r\n')+'\r\n';
+  const csv=selection().map(r=>columns.map(c=>'"'+String(r[c]).replaceAll('"','""')+'"').join(','));
+  const file=json?JSON.stringify(selection(),null,2):'\uFEFF'+[columns.join(','),...csv].join('\r\n')+'\r\n';
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  a.download='human-skills-red-list.csv';
+  a.href=URL.createObjectURL(new Blob([file],{type:json?'application/json':'text/csv;charset=utf-8'}));
+  a.download='human-skills-red-list.'+(json?'json':'csv');
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-async function loadReports(){
-  failed=false;
-  stats();
-  try{
-    const response=await fetch('reports.json',{cache:'no-cache'});
-    if(!response.ok)throw Error('Could not load data');
-    const data=await response.json(), ids=new Set(), known=new Map(guide.map(s=>[s.key,s]));
-    if(!Array.isArray(data))throw Error('Invalid data');
-    for(const r of data){
-      if(!r||Object.keys(r).length!==columns.length||!columns.every(c=>Object.hasOwn(r,c))||
-        !Number.isSafeInteger(r.id)||r.id<1||ids.has(r.id)||typeof r.key!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.key)||
-        typeof r.skill!=='string'||!r.skill.trim()||!Object.hasOwn(fields,r.field)||!/^\d{4}-\d\d-\d\d$/.test(r.date)||
-        !counts.every(k=>Number.isInteger(r[k])&&r[k]>=0)||r.first+r.assisted+r.delegated!==10)throw Error('Invalid record');
-      ids.add(r.id);
-      if(known.has(r.key)){
-        if(known.get(r.key).field!==r.field)throw Error('Field mismatch');
-      }else known.set(r.key,{key:r.key,field:r.field,tier:0,title:[r.skill,r.skill],
-        summary:['Contributed by the community. Protection priority pending review.','由社区提交，保护等级待议。'],
-        question:['In your last ten attempts, who made the first judgment?','最近十次做这件事，谁先做出判断？']});
-    }
-    records=data;
-    skills=[...known.values()];
-  }catch{failed=true;records=null;}
-  $('total').textContent=skills.length;
-  if(skills.length>guide.length)render();
-  else statsOptions();
-  catalogue();
+function detailCount(key){
+  const rows=filtered(key);
+  return rows.length?'<p>'+rowCount(totalReports(rows))+'</p>'+graph(rows):'';
 }
+$('refresh').onclick=loadReports;
+$('json').onclick=()=>exportFile(true);
+const refreshWhenVisible=()=>{if(!document.hidden)loadReports();};
+document.addEventListener('visibilitychange',refreshWhenVisible);
+window.addEventListener('online',refreshWhenVisible);
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshWhenVisible();});
+setInterval(refreshWhenVisible,15000);
 const sheet=$('sheet'), body=$('content');
 function openSheet(title,html){
   $('sheet-title').textContent=title;
@@ -162,9 +215,8 @@ function openSheet(title,html){
   document.querySelector('.close').focus({preventScroll:true});
 }
 function detail(s){
-  const rows=filtered(s.key);
   openSheet(local(s.title),badge(s)+'<p>'+safe(local(s.summary))+'</p><div class="callout">'+safe(local(s.question))+'</div>'+
-    (rows.length?'<p>'+rowCount(rows.length)+'</p>'+graph(rows):'')+
+    '<div id="detail-count" data-skill="'+s.key+'">'+detailCount(s.key)+'</div>'+
     '<div class="buttons"><button class="primary" id="record">'+t('Report this skill','记录这项技能')+'</button><button class="secondary" id="see">'+t('View statistics','查看统计')+'</button></div>');
   $('record').onclick=()=>contribute(s.key);
   $('see').onclick=()=>{
@@ -208,7 +260,7 @@ $('catalogue').onclick=e=>{
 };
 $('stats-field').onchange=statsOptions;
 $('stats-skill').onchange=stats;
-$('csv').onclick=download;
+$('csv').onclick=()=>exportFile();
 $('numbers').onclick=e=>{
   if(e.target.closest('[data-retry]'))loadReports();
   if(e.target.closest('[data-contribute]'))contribute($('stats-skill').value,$('stats-field').value);

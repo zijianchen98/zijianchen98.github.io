@@ -1,4 +1,4 @@
-// Titles and priorities are editorial proposals. Only reports.json contributes observations.
+// Editorial labels are separate from the live survey totals.
 const fields = {
   research:['Research','科研'],software:['Software','软件开发'],writing:['Writing','写作'],
   design:['Design','设计'],education:['Education','教育'],health:['Healthcare','医疗'],
@@ -54,11 +54,11 @@ const methods = [
   [['Why count tasks instead of jobs?','为什么按任务记录？'],
    ['A scientist can still run a lab while rarely forming a hypothesis before consulting AI. By recording a single repeated task, we can ask where people still get to practice. An AI-assisted task may be a chance to learn, too. These reports cannot tell us whether someone has lost a skill.','一个研究者依然可以主持实验室，却很少在咨询 AI 前独立提出假设。记录一个反复发生的具体任务，才看得清一个人还有多少动手思考的机会。借助 AI 也可能带来学习机会，仅凭次数无法判断一个人是否丧失了能力。']],
   [['What do the labels mean?','保护等级是怎么定的？'],
-   ['These are editorial proposals. Priority I protects the chance to make a consequential first judgment. Priority II protects the repetitions through which a beginner learns. Human presence marks work where another person’s attention matters in itself. New skills start unclassified. None of the labels measures prevalence or predicts extinction.','分类是项目发起人的保护倡议。一级保护关注关键决定前的独立判断，二级保护关注新手靠反复动手获得的能力，亲自在场关注人与人之间的注意和陪伴。新增技能先列为待分类。这些标签不代表实际普及率，也不预测技能消失的时间。']],
+   ['These are editorial proposals. Priority I protects the chance to make a consequential first judgment. Priority II protects the repetitions through which a beginner learns. Human presence marks work where another person’s attention matters in itself. Proposed skills are grouped by field until reviewed. None of the labels measures prevalence or predicts extinction.','分类是项目发起人的保护倡议。一级保护关注关键决定前的独立判断，二级保护关注新手靠反复动手获得的能力，亲自在场关注人与人之间的注意和陪伴。新增技能在审核前先按领域汇总。这些标签不代表实际普及率，也不预测技能消失的时间。']],
   [['How do I count my last ten attempts?','最近十次怎么数？'],
    ['Pick one task you have done at least ten times. Use the ten most recent occasions you can recall, including those without AI. Count each once. Human first means you made the first attempt yourself, even if you used AI later. AI first, checked means you independently tested the reasoning or evidence. AI first, unchecked includes accepting or lightly editing an answer. If you cannot recall ten, keep a log before contributing.','选一件做过至少十次的具体任务，按时间倒序记录最近十次，包含完全没用 AI 的情况。每次只能计入一类。人先做指自己先尝试，之后可以用 AI。AI 先做、独立核对指你亲自查证了依据或推理。AI 先做、未独立核对包括直接接受或仅润色。如果记不清十次，可以先做记录再回来。']],
-  [['What is published and how can I correct it?','哪些信息会公开？如何更正？'],
-   ['The form prepares a public GitHub issue. Your account, text and any notes will be visible there. Never include private, patient or workplace details. The maintainer checks the task, totals, consent and possible duplicates. Only accepted counts, skill, field, date and issue number appear in downloads. Issue numbers can link back to your account. To correct or withdraw a record, comment on your issue. Removing a row cannot erase previously downloaded copies.','表单会生成公开的 GitHub Issue，你的账号、填写内容和备注都对外可见。请勿提供隐私、患者信息或单位机密。维护者核查任务描述、总数、授权与可能的重复项。下载数据只含审核通过的次数、技能、领域、日期及可追溯到账号的 Issue 编号。需要更正或撤回请在原帖留言，移除数据无法收回已下载的副本。']]
+  [['What is public? Can I withdraw a report?','哪些信息会公开？如何撤回？'],
+   ['No sign-in is needed. Counts are added immediately to the public totals. If a group contains one report, its counts are visible. Proposed skill names are kept for review and only approved labels may appear. Never include personal details. The service stores the field, skill, three counts, UTC date and a hash of your withdrawal code. Temporary network limits help reduce spam. Keep your private code to withdraw a report using the link below. Withdrawals update the totals but cannot change past downloads.','无需登录，提交次数立即计入公开汇总。如果某组只有一份记录，汇总即为该份记录的次数。新技能名称仅供审核，审核通过的名称才会公开，切勿填写个人信息。服务保存领域、技能、三项次数、UTC 日期和撤回码的哈希值，使用临时网络限流减少滥用。请保管好私人撤回码，可在页脚撤回，已下载的旧副本不会随之改变。']]
 ];
 
 if (typeof module !== 'undefined') module.exports = {fields, guide};

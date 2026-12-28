@@ -179,3 +179,17 @@ pre{font:13px/1.6 var(--mono);padding:14px;border-radius:7px;background:#efeee7;
 @media(max-width:460px){.short{display:inline}.long{display:none}.actions .add{padding:0 9px}}
 @media(max-width:370px){.brand img,.actions .add span:first-child{display:none}.hero-links{gap:12px}.hero-links a{font-size:13px}.plate{width:28%;top:15px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.sync-row,.receipt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sync-row{margin-top:18px;font-size:14px;color:var(--soft)}
+#refresh,footer button,#copy-code{color:var(--accent);font-size:14px}
+#refresh:hover,footer button:hover,#copy-code:hover{text-decoration:underline;text-underline-offset:3px}
+#sync:not(.error):before{content:"";display:inline-block;background:#448367;width:7px;height:7px;border-radius:50%;margin:0 7px 1px 0}
+#saved{padding:13px 16px;border-left:3px solid #448367;background:#e7f1e9;margin-bottom:16px}
+#saved p{color:#285940}
+.receipt{justify-content:space-between;padding:12px;background:#efeee7;border-radius:6px;margin-top:10px}
+.receipt code, #form-error code{font:14px/1.5 var(--mono);user-select:all;overflow-wrap:anywhere}
+#form-error:not(:empty),#removal-error:not(:empty){margin:0 0 14px}
+#removal input{font:14px/1.5 var(--mono)}
+button[type=submit]{min-height:44px}
+select:disabled{opacity:.8}
+@media(max-width:560px){form button[type=submit]{width:100%}.receipt{gap:6px}}
