@@ -131,7 +131,7 @@ summary:after{content:'+';color:var(--accent);font:22px/1 var(--mono)}
 details[open] summary:after{content:'−'}
 details p{max-width:810px;margin-bottom:18px;font-size:16px}
 footer{border-top:1px solid var(--line);gap:28px;padding:20px 0 30px;color:var(--soft);font-size:.94rem;flex-wrap:wrap}
-footer a:first-child{color:var(--ink);margin-right:auto}
+footer a{margin-left:auto}
 body:has(dialog[open]){overflow:hidden}
 dialog{background:var(--paper);color:var(--ink);border:0;padding:0 27px 28px;border-radius:13px;max-height:90vh;max-height:90dvh;width:min(560px,94%);max-width:none;overflow-wrap:anywhere;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(21,21,16,.45)}
@@ -191,7 +191,7 @@ html:lang(zh) .sheet-head h2{font-size:1.8rem}
  #statistics .heading{align-items:center}.lead{font-size:1rem}
  .numerals,.legend{gap:10px}.numerals strong{font-size:37px}.numerals span,.legend span{font-size:.905rem}
  .legend div span{display:block}.legend span:first-child{min-height:3em}.legend .dot:before{display:inline-block;margin-right:6px}
- footer{gap:14px}footer a:first-child{width:100%}.after{font-size:.905rem}.interpret{display:block}.interpret:before{content:none}.after button{padding:0 12px}
+ footer{gap:14px}.after{font-size:.905rem}.interpret{display:block}.interpret:before{content:none}.after button{padding:0 12px}
  dialog{padding:0 18px 20px}.sheet-head{padding-top:17px}
 }
 @media(max-width:560px){

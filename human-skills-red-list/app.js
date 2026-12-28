@@ -23,7 +23,6 @@ const copy = {
   fieldShare:['Share of submissions by field','各领域提交占比'],
   fieldHint:['All time · Select a field to explore its results below.','累计占比 · 点击领域查看谁先动手。'],
   practice:['Who went first?','谁先动手？'],
-  home:['← Zijian Chen','← 返回个人主页'],
   refresh:['Refresh','刷新'],status:['Check status','查询收录状态'],withdraw:['Withdraw a report','撤回记录'],back:['Back to top ↑','回到顶部 ↑']
 };
 const counts = ['first','assisted','delegated'];
