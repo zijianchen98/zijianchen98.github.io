@@ -34,6 +34,7 @@ function render(){
   document.documentElement.lang = t('en','zh-CN');
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=local(copy[el.dataset.t]));
   $('lang').textContent=t('中文','EN');
+  $('lang').lang=t('zh-CN','en');
   $('lang').setAttribute('aria-label',t('切换到中文','Switch to English'));
   document.querySelector('nav').setAttribute('aria-label',t('Project','项目导航'));
   document.querySelector('.close').setAttribute('aria-label',t('Close','关闭'));
