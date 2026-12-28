@@ -15,7 +15,7 @@ const copy = {
   explore:['Explore skills','浏览名录'],how:['How it works','了解方法'],section:['Skill registry','技能名录'],
   openStats:['Live statistics','实时统计'],
   contributions:['Community bulletin','投稿播报'],allActivity:['All','全部'],otherActivity:['Other only','仅看「其他」'],
-  statsIntro:['Each submission covers ten attempts at one task. One person can submit more than once.','每份记录包含同一项任务的十次经历。同一人可以提交多份记录。'],
+  statsIntro:['New reports cover five attempts each. Earlier reports retain all ten. One person can submit more than once.','新记录每份包含五次，旧记录保留原有的十次。同一人可以提交多份记录。'],
   submitted:['Total submissions','有效提交份数'],attempts:['Reported attempts','任务总次数'],
   skillsReported:['Skills with reports','覆盖技能数'],fieldsReported:['Fields with reports','覆盖领域数'],
   daily:['Daily submissions','每日提交量'],week:['7 days','7 天'],month:['30 days','30 天'],
@@ -68,7 +68,7 @@ function render(initial=false){
   statsOptions();
   if(selected)$('stats-skill').value=selected.key;
   $('labels').innerHTML=headings.map((label,i)=>'<span class="dot tier'+[3,2,1][i]+'">'+local(label)+'</span>').join('');
-  $('caveat').textContent=t('Shares are rounded to whole percentages. A dash means no reports match the filters. Self-reports cannot establish skill loss.','图中显示所选范围内各类任务次数的占比，百分比取整。横线表示暂无记录。仅凭自报数据无法判断技能是否退化。');
+  $('caveat').textContent=t('Each attempt counts equally. Shares are rounded to whole percentages. A dash means no reports match the filters. Self-reports cannot establish skill loss.','每次经历权重相同，三类占比按实际次数计算，百分比取整。横线表示暂无记录。仅凭自报数据无法判断技能是否退化。');
   contributions.render();
   refreshCharts();
 }
@@ -206,7 +206,7 @@ async function syncCatalogue(){
       const added=next.skills.filter(s=>Object.hasOwn(fields,s.field)).map(s=>({
         key:s.key,field:s.field,tier:0,community:true,title:[s.en,s.zh],
         summary:['A skill proposed by a contributor and reviewed for the registry.','由参与者提议，经审核收录。'],
-        question:['Think of your last ten attempts at this task. Who made the first attempt each time?','回想最近十次完成这项任务的经历，每次是谁先动手？']
+        question:['Think of the last five times you did this task. Who went first each time?','回想最近五次完成这项任务的经历，每次是谁先动手？']
       }));
       skills=[...guide.slice(0,3),...added,...guide.slice(3)];
       const linked=init&&(added.some(s=>s.key===params.get('skill'))||next.fields.some(f=>f.key===params.get('field')));

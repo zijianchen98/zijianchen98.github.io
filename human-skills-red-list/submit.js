@@ -11,14 +11,14 @@ function contribute(initial='',field=''){
     ['AI went first. I accepted or edited its work without an independent check.','AI 先做，我直接采用或润色，未独立核查。']
   ];
   openSheet(local(copy.add),'<form id="report">'+
-    '<p>'+t('Choose one task you have done at least ten times. You can also propose a skill missing from the registry.','请选择一件做过至少十次的具体任务，也可以提出名录里还没有的技能。')+'</p>'+
+    '<p>'+t('Think of the last five times you did the same task. If the skill is missing, you can propose it here.','选一项具体任务，回想最近五次是怎么做的。名录里没有的技能也可以提议新增。')+'</p>'+
     '<label>'+t('Skill','技能')+'<select name="skill" required></select></label>'+
     '<label id="custom-label" hidden>'+t('Name the task in 2–70 characters','用 2–70 个字符描述任务')+'<input type="text" name="custom" minlength="2" maxlength="70" placeholder="'+t('e.g. Identifying a bird by its call','例如：听鸟鸣辨认鸟类')+'"></label>'+
     '<label>'+t('Field','领域')+'<select required name="field"></select></label>'+
     '<label id="new-field-label" hidden>'+t('Proposed field (up to 40 characters)','建议的领域名称（最多 40 个字符）')+'<input type="text" name="proposedField" maxlength="40" autocomplete="off" placeholder="'+t('e.g. Outdoor skills','例如：户外技能')+'"></label>'+
     '<p id="prompt" class="note" aria-live="polite"></p>'+
-    '<fieldset><legend>'+t('Your last ten attempts','最近十次的分布')+'</legend>'+
-    counts.map((k,i)=>'<label>'+local(descriptions[i])+'<input required name="'+k+'" type="number" inputmode="numeric" min="0" max="10" step="1" placeholder="0"></label>').join('')+
+    '<fieldset><legend>'+t('Your last five attempts','最近五次的分布')+'</legend>'+
+    counts.map((k,i)=>'<label>'+local(descriptions[i])+'<input required name="'+k+'" type="number" inputmode="numeric" min="0" max="5" step="1" placeholder="0"></label>').join('')+
     '<div id="progress"></div><div id="check" role="status"></div></fieldset>'+
     '<p class="note">'+t('No account needed. Report each set only once. Leave out private details. Proposed names are reviewed before listing.','无需登录，每组经历请只提交一次。请勿填写个人信息，新增技能名称审核后才会公开。')+'</p>'+
     '<label class="consent"><input name="consent" type="checkbox" required><span>'+
@@ -33,7 +33,7 @@ function contribute(initial='',field=''){
     f.proposedField.disabled=!proposing;
     f.proposedField.setCustomValidity('');
     if(!custom)return;
-    $('prompt').textContent=proposing?t('Your report will count toward Other during review. Only the project owner can add a new field.','审核期间，十次经历暂计入「其他」。新领域由项目发起人审核后添加。'):
+    $('prompt').textContent=proposing?t('Your report will count toward Other during review. Only the project owner can add a new field.','审核期间，五次经历暂计入「其他」。新领域由项目发起人审核后添加。'):
       t('Choose “Propose a new field” if none fits. Your counts appear in the field chart while the skill is under review.','没有合适的领域？可选择「提议新领域」。技能审核期间，次数先计入所选领域。');
   }
   f.field.onchange=selectField;
@@ -56,12 +56,12 @@ function contribute(initial='',field=''){
   function check(){
     const values=counts.map(k=>f[k].valueAsNumber);
     const entered=values.every(Number.isInteger);
-    const ok=entered && values.every(n=>n>=0&&n<=10);
+    const ok=entered && values.every(n=>n>=0&&n<=5);
     const sum=values.reduce((n,v)=>n+(Number.isFinite(v)?v:0),0);
-    const valid=ok && sum===10;
-    $('check').textContent=valid?t('10 of 10 accounted for','合计 10 次，已填完整'):
-      (entered?t('Total '+sum+'. The three counts must add up to 10.','合计 '+sum+' 次。三项之和必须等于 10。'):
-        t('Enter all three counts, including zeros.','请填满三项，没有发生的填 0。'));
+    const valid=ok && sum===5;
+    $('check').textContent=valid?t('5 of 5 accounted for','合计 5 次，已填完整'):
+      (entered?t('Total '+sum+'. The three counts must add up to 5.','合计 '+sum+' 次。三项之和必须等于 5。'):
+        t('Enter all three counts. Use 0 where needed. The total must be 5.','三项合计应为 5 次，没有发生的填 0。'));
     $('check').className=entered&&!valid?'error':'';
     $('progress').innerHTML=ok&&sum?stack(values):'';
     form.querySelector('[type=submit]').disabled=!valid;
@@ -152,7 +152,7 @@ function confirmation(data,receipt){
   const key=proposed?'':data.key;
   const name=proposed?data.custom:local(skills.find(s=>s.key===key).title);
   openSheet(t('Report counted','已计入统计'),'<div id="saved" role="status"><p>'+
-    (proposed?pendingMessage(data.field):t('Your ten attempts are included in the chart.','你的十次经历已计入统计图。'))+'</p></div>'+
+    (proposed?pendingMessage(data.field):t('Your five attempts are included in the chart.','你的五次经历已计入统计图。'))+'</p></div>'+
     '<h3>'+safe(name)+'</h3>'+
     '<p class="note">'+t('Save this code to check status or withdraw your report from the footer. Anyone with the code can do both.','请保存私人撤回码。持码人可在页脚查询收录状态或撤回本条记录。')+'</p>'+
     '<div class="receipt"><code id="code"></code><button type="button" id="copy-code">'+t('Copy','复制')+'</button></div>'+
@@ -168,8 +168,8 @@ function confirmation(data,receipt){
 }
 function pendingMessage(field){
   const label=safe(local(fields[field]));
-  return t('Your ten attempts count toward '+label+'. I review new fields and skills personally and aim to add approved entries within 24 hours of submission. No need to resubmit.',
-    '十次经历已计入「'+label+'」。新领域和新技能由我逐一审核，争取在提交后 24 小时内更新通过审核的条目。无需重复提交。');
+  return t('Your report counts toward '+label+'. I review new fields and skills personally and aim to add approved entries within 24 hours of submission. No need to resubmit.',
+    '这份记录已计入「'+label+'」。新领域和新技能由我逐一审核，争取在提交后 24 小时内更新通过审核的条目。无需重复提交。');
 }
 function showListing(data){
   if(data.status==='missing'){
@@ -182,7 +182,7 @@ function showListing(data){
     return;
   }
   if(data.status==='unlisted'){
-    openSheet(t('Review complete','审核完成'),'<p>'+t('This proposal was not added to the registry. The attempts still count toward '+safe(local(fields[data.field]))+'.','这项提议暂未收录，十次经历仍计入「'+safe(local(fields[data.field]))+'」。')+'</p><div class="buttons"><button class="primary" id="view-stats">'+t('View field chart','查看领域统计')+'</button></div>');
+    openSheet(t('Review complete','审核完成'),'<p>'+t('This proposal was not added to the registry. The attempts still count toward '+safe(local(fields[data.field]))+'.','这项提议暂未收录，这份记录仍计入「'+safe(local(fields[data.field]))+'」。')+'</p><div class="buttons"><button class="primary" id="view-stats">'+t('View field chart','查看领域统计')+'</button></div>');
     $('view-stats').onclick=()=>viewStats(data.field);
     return;
   }
