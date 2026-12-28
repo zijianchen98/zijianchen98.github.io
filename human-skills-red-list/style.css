@@ -203,7 +203,7 @@ html:lang(zh) .sheet-head h2{font-size:1.8rem}
  .intro p{font-size:1rem;max-width:none}.hero-links{margin-top:20px}
  .heading{align-items:flex-start;gap:15px;flex-wrap:wrap}
  .filters{width:100%;gap:8px}.filters label{min-width:0}.search,.search input,.filters select{width:100%;min-width:0}
- #registry .select{flex:0 0 39%}#statistics .select{flex:1}
+ #registry .select{flex:0 0 clamp(145px,46%,178px)}#statistics .select{flex:1}
  .filters input,.filters select{font-size:16px;text-overflow:ellipsis}
  .filters select{padding:8px 26px 8px 10px;background-position:right 10px center}
  .switcher{margin:15px 0 18px;gap:7px}.switcher button{font-size:.9rem;padding:7px 11px}

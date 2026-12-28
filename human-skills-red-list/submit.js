@@ -1,7 +1,7 @@
 'use strict';
 function proposalOptions(form){
   const f=form.elements;
-  options(f.skill,[['new',t('+ Propose a new skill','＋ 提议新技能')],...skills.map(s=>[s.key,local(s.title)])],t('Select a skill','选择技能'));
+  skillOptions(f.skill,t('Select a skill','选择技能'),{propose:true});
   options(f.field,[...Object.entries(fields).map(([key,title])=>[key,local(title)]),['new',t('+ Propose a new field','＋ 提议新领域')]],t('Select a field','选择领域'));
 }
 const attemptTotal=5;

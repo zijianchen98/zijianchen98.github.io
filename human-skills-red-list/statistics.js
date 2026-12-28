@@ -81,8 +81,7 @@ function refreshCharts(){
 const endpoint='https://hsrl-zijianchen.arisenbadge512.chatgpt.site/v1';
 let generation=0,fetching=false,writing=false,failed=false,displayed='',lastUpdate=null;
 function statsOptions(){
-  const list=skills.filter(s=>!$('stats-field').value||s.field===$('stats-field').value);
-  options($('stats-skill'),list.map(s=>[s.key,local(s.title)]),t('All skills','全部技能'));
+  skillOptions($('stats-skill'),t('All skills','全部技能'),{field:$('stats-field').value});
 }
 function syncStatus(){
   const latest=lastOverview?.date;

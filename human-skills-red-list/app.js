@@ -11,7 +11,7 @@ const safe = str => String(str).replaceAll('&','&amp;').replaceAll('<','&lt;').r
 const copy = {
   interpret:['Priorities are proposals, not risk estimates.','保护等级是项目倡议，不代表风险测算结果。'],short:['Submit','投稿'],skip:['Skip to the registry','跳到技能名录'],registry:['Registry','技能名录'],stats:['Statistics','公开统计'],
   method:['Methodology','统计方法'],add:['Submit a skill','提交记录'],kicker:['An open research project','人类技能濒危名录 · 开放研究项目'],
-  intro:['Who writes the first draft, traces the bug, or forms the hypothesis? Help document the skills we still practice in the age of AI.','当 AI 开始替我们写第一稿、查找错误、提出假设，我们还会亲手练习哪些技能？一起为三十年后的人留下一份记录。'],
+  intro:['Replying to a friend, planning dinner, checking a claim. Which parts do you still do yourself? Help record how these everyday skills change with AI.','回朋友的消息、决定晚饭做什么、核实网上的一条消息。哪些事你还会先自己试一试？一起记录 AI 时代我们仍在练习的技能。'],
   explore:['Explore skills','浏览名录'],how:['How it works','了解方法'],section:['Skill registry','技能名录'],
   openStats:['Live statistics','实时统计'],
   contributions:['Community bulletin','投稿播报'],allActivity:['All','全部'],otherActivity:['Other only','仅看「其他」'],
@@ -27,12 +27,29 @@ const copy = {
 };
 const counts = ['first','assisted','delegated'];
 const headings = [['Human first','人先做'],['AI first, checked','AI 先做，独立核对'],['AI first, unchecked','AI 先做，未独立核对']];
+const previewSize=9;
 let filter=-1, expanded=false;
 let skills = guide.slice();
 function options(el,choices,placeholder){
   const old = el.value;
   el.replaceChildren(new Option(placeholder,''), ...choices.map(([value,label])=>new Option(label,value)));
   if ([...el.options].some(o=>o.value===old)) el.value=old;
+}
+// Long skill menus follow the same fields as the registry. Preserve a
+// selection when switching languages or receiving an approved addition.
+function skillOptions(el,placeholder,{field='',propose=false}={}){
+  const old=el.value;
+  el.replaceChildren(new Option(placeholder,''));
+  if(propose)el.append(new Option(t('+ Propose a new skill','＋ 提议新技能'),'new'));
+  for(const [key,label] of Object.entries(fields)){
+    if(field&&field!==key)continue;
+    const items=skills.filter(s=>s.field===key);
+    if(!items.length)continue;
+    const group=field?el:document.createElement('optgroup');
+    if(!field){group.label=local(label);el.append(group);}
+    for(const item of items)group.append(new Option(local(item.title),item.key));
+  }
+  if([...el.options].some(o=>o.value===old))el.value=old;
 }
 function fieldOptions(el,title){
   options(el,Object.entries(fields).map(([value,name])=>[value,local(name)]),title);
@@ -50,7 +67,9 @@ function render(initial=false){
   $('field').setAttribute('aria-label',t('Filter by field','按领域筛选'));
   $('stats-field').setAttribute('aria-label',t('Filter statistics by field','按领域查看统计'));
   $('stats-skill').setAttribute('aria-label',t('Filter statistics by skill','按技能查看统计'));
-  for(const id of ['field','stats-field']) fieldOptions($(id),t('All fields','所有领域'));
+  const fieldCount=Object.keys(fields).length;
+  fieldOptions($('field'),t('All '+fieldCount+' fields','全部 '+fieldCount+' 个领域'));
+  fieldOptions($('stats-field'),t('All fields','所有领域'));
   $('principles').innerHTML=methods.map(([q,a])=>'<details><summary>'+local(q)+'</summary><p>'+local(a)+'</p></details>').join('');
   $('total').textContent=skills.length;
   const tiers=[-1,1,2,3];
@@ -77,20 +96,24 @@ function badge(s){
 }
 function catalogue(){
   for(const b of $('levels').children) b.setAttribute('aria-pressed', Number(b.dataset.tier)===filter);
-  const q=$('query').value.trim().toLowerCase();
+  const terms=$('query').value.trim().toLowerCase().split(/\s+/);
   const field=$('field').value;
-  const shown=skills.filter(s=>(!field || s.field===field) && (filter<0 || s.tier===filter)
-     && [...s.title,...s.summary,...fields[s.field],s.key].join(' ').toLowerCase().includes(q));
-  const part=expanded ? shown : shown.slice(0,6);
+  const shown=skills.filter(s=>{
+    if((field&&s.field!==field)||(filter>=0&&s.tier!==filter))return false;
+    const text=[...s.title,...s.summary,...fields[s.field],s.key,s.keywords].join(' ').toLowerCase();
+    return terms.every(term=>text.includes(term));
+  });
+  const part=expanded ? shown : shown.slice(0,previewSize);
   $('catalogue').innerHTML=part.map(s=>{
     const action=t('View details','查看详情');
-    const art=s.community?'<img class="plate" src="mark.svg" alt="">':'<svg class="plate" viewBox="0 0 120 100" aria-hidden="true"><use href="plates.svg?v=review1#'+s.key+'"/></svg>';
+    const art=s.community?'<img class="plate" src="mark.svg" alt="">':'<svg class="plate" viewBox="0 0 120 100" aria-hidden="true"><use href="plates.svg?v=registry50#'+s.key+'"/></svg>';
     return '<article>'+badge(s)+art+'<div class="field">'+safe(local(fields[s.field]))+'</div>'+
       '<h3><button type="button" data-key="'+safe(s.key)+'">'+safe(local(s.title))+'</button></h3>'+
       '<p>'+safe(local(s.summary))+'</p><div class="labelrow"><span>'+action+'</span><span class="arrow" aria-hidden="true">↗</span></div></article>';
   }).join('') || '<div class="empty"><p>'+t('No matching skills. New proposals count toward field statistics while their names are under review.','没有匹配的技能。新提议在审核期间已计入领域统计，收录后才会显示名称。')+'</p><button type="button" class="secondary" data-clear>'+t('Clear filters','重置筛选')+'</button><button type="button" class="quiet" data-status>'+local(copy.status)+'</button></div>';
   $('summary').textContent=t('Showing '+part.length+' of '+shown.length+' skills','共 '+shown.length+' 项，显示 '+part.length+' 项');
-  $('more').hidden=shown.length<=6;
+  $('more').hidden=shown.length<=previewSize;
+  $('more').setAttribute('aria-expanded',String(expanded));
   $('more').textContent=expanded?t('Show fewer ↑','收起 ↑'):t('View all '+shown.length+' skills ↓','查看全部 '+shown.length+' 项 ↓');
 }
 function stack(values,total){
@@ -165,7 +188,7 @@ $('more').onclick=()=>{
   expanded=!expanded;
   catalogue();
   if(!expanded)$('registry').scrollIntoView();
-  else $('catalogue').querySelectorAll('[data-key]')[6]?.focus({preventScroll:true});
+  else $('catalogue').querySelectorAll('[data-key]')[previewSize]?.focus({preventScroll:true});
 };
 $('catalogue').onclick=e=>{
   if(e.target.closest('[data-status]'))return $('check-status').click();
