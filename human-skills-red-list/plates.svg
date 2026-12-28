@@ -150,4 +150,22 @@
 <path d="M11 40l-4-2m4 28-4 2M21 53H8" stroke-width="0.73" stroke="#c13e31"/>
 </g>
 </symbol>
+<symbol id="route-planning" viewBox="0 0 120 100">
+<g fill="none" stroke="#262620" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45">
+<path d="M8 90h26m5 0h41m5 0h22M15 93h29m26 0h26M82 87h29" stroke-width=".73"/>
+<path d="M9 86l31-10 36 10 34-10 2 3-36 11-36-11L8 90Z" fill="#262620"/>
+<path d="M16 30l28-12 27 11 29-12 10 59-34 11-36-11L9 87Z" fill="#faf8f2" stroke-width="1.9"/>
+<path d="M44 18l-4 58m31-47 5 58M19 32l-6 50 24-9m9 1 27 9M98 23l8 51-27 9" stroke-width="1.1"/>
+<path d="M43 24l4-2m-4 6 7-4m-7 8 10-6m-10 9 9-5m-10 9 6-4m-6 7 4-2m-5 23 5-3m-5 7 8-5m-8 9 11-7m-11 11 13-8m-10 9 12-7m-8 8 13-7m-9 9 11-7m-7 8 11-7m-6 9 10-6m-6 7 8-5m-4 6 5-3" stroke-width=".75"/>
+<path d="M21 46l8-15 8 11m-12-3 4-3 3 2 1-1m1 1 4-8 4 7M48 53l10-15 9 18m-15-8 6-4 4 3 2-1m-3-3 5-6 5 9" stroke-width="1.2"/>
+<path d="M29 32l-1 6-7 8Zm9-1-1 6-3 1Zm20 8-1 6-9 8Zm8-1-1 6-3-1Z" stroke="none" fill="#262620"/>
+<path d="M17 51q15-8 24-3M18 54q12-7 21-4M20 56l8-3M52 30l8 3 8-1m-13 3 5 2M76 65q12 5 19 1t10-4M77 69q12 5 19 0t9-4M82 74q9 3 14-1m-10 5 12-3M94 42l4 10h-8Zm0 10v4m7-9 2 11h-8m5 0v3M13 74l8-3m-8 7 5-2" stroke-width=".8"/>
+<path d="M24 68C28 55 45 54 54 59S75 66 78 58 65 47 84 41" stroke="#faf8f2" stroke-width="4.6"/>
+<path d="M24 68C28 55 45 54 54 59S75 66 78 58 65 47 84 41" stroke="#c13e31" stroke-width="2.5" stroke-dasharray="3.6 4.4"/>
+<circle cx="24" cy="68" r="3.7" fill="#faf8f2"/><circle cx="24" cy="68" r="1.8" fill="#c13e31" stroke="none"/>
+<path d="M84 41c-3-6-12-14-12-22a12 12 0 0 1 24 0c0 8-9 16-12 22Z" fill="#c13e31" stroke-width="1.4"/>
+<circle cx="84" cy="19" r="5" fill="#faf8f2" stroke-width="1.05"/>
+<path d="M75 17q1-6 8-7" stroke="#faf8f2" stroke-width=".9"/>
+</g>
+</symbol>
 </svg>

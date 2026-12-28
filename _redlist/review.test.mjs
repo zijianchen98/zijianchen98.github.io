@@ -66,15 +66,16 @@ test('preview, explicit approval, minimal record, duplicate prevention and withd
 
 test('custom keys need a reviewed title, preserve zero and enforce consistent names and fields', t => {
   const {run,save,read} = fixture(t);
-  const data = {skill:'Plan a route, account-name',field:'other',first:0,assisted:0,delegated:10};
-  const key = ['--confirm','--skill','route-planning'];
+  const data = {skill:'Recognize a bird call, account-name',field:'other',first:0,assisted:0,delegated:10};
+  const key = ['--confirm','--skill','test-bird-calls'];
   save(42,data);
   run(false,'approve',42,...key);
   run(false,'approve',42,...key,'--title','@name');
-  run(false,'approve',42,'--confirm','--skill','new','--title','Planning a route');
-  run(true,'approve',42,...key,'--title','Planning a route');
+  run(false,'approve',42,'--confirm','--skill','new','--title','Recognizing bird calls');
+  run(false,'approve',42,...key,'--title','Planning a route');
+  run(true,'approve',42,...key,'--title','Recognizing bird calls');
   assert.equal(read()[0].first,0);
-  assert.equal(read()[0].skill,'Planning a route');
+  assert.equal(read()[0].skill,'Recognizing bird calls');
   save(43,{...data,field:'writing'});
   run(false,'approve',43,...key);
   save(43,data);

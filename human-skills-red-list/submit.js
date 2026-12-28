@@ -8,7 +8,7 @@ function contribute(initial='',field=''){
   openSheet(local(copy.add),'<form id="report">'+
     '<p>'+t('Choose one task you have done at least ten times. You can also propose a skill missing from the registry.','请选择一件做过至少十次的具体任务，也可以提出名录里还没有的技能。')+'</p>'+
     '<label>'+t('Skill','技能')+'<select name="skill" required></select></label>'+
-    '<label id="custom-label" hidden>'+t('Name the task in 2–70 characters','用 2–70 个字符描述任务')+'<input type="text" name="custom" minlength="2" maxlength="70" placeholder="'+t('e.g. Planning a route without GPS','例如：不用导航规划路线')+'"></label>'+
+    '<label id="custom-label" hidden>'+t('Name the task in 2–70 characters','用 2–70 个字符描述任务')+'<input type="text" name="custom" minlength="2" maxlength="70" placeholder="'+t('e.g. Identifying a bird by its call','例如：听鸟鸣辨认鸟类')+'"></label>'+
     '<label>'+t('Field','领域')+'<select required name="field"></select></label><p id="prompt" class="note"></p>'+
     '<fieldset><legend>'+t('Your last ten attempts','最近十次的分布')+'</legend>'+
     counts.map((k,i)=>'<label>'+local(descriptions[i])+'<input required name="'+k+'" type="number" inputmode="numeric" min="0" max="10" step="1" placeholder="0"></label>').join('')+
@@ -30,7 +30,7 @@ function contribute(initial='',field=''){
     f.custom.disabled=!custom;
     f.field.disabled=Boolean(s);
     f.field.value=s?.field||field;
-    $('prompt').textContent=s?local(s.question):'';
+    $('prompt').textContent=s?local(s.question):custom?t('Your ten attempts count toward this field immediately. A skill gets its own card and chart after review.','这十次经历会立即计入所选领域。审核收录后，技能才会有自己的名录卡片和统计图。'):'';
     if(custom)f.custom.focus();
   }
   f.skill.onchange=choose;
@@ -121,14 +121,13 @@ function problem(err){
 function confirmation(data,receipt){
   const proposed=data.key==='new';
   const key=proposed?'':data.key;
-  const name=proposed?t('Proposed skills · ','新增待审 · ')+local(fields[data.field]):local(skills.find(s=>s.key===key).title);
+  const name=proposed?data.custom:local(skills.find(s=>s.key===key).title);
   openSheet(t('Report counted','已计入统计'),'<div id="saved" role="status"><p>'+
-    t('Your ten attempts are included in the chart.','你的十次经历已计入统计图。')+
-    (proposed?t(' Your suggested title stays private until reviewed.',' 新技能按领域汇总，名称审核后才公开。'):'')+'</p></div>'+
+    (proposed?pendingMessage(data.field):t('Your ten attempts are included in the chart.','你的十次经历已计入统计图。'))+'</p></div>'+
     '<h3>'+safe(name)+'</h3>'+
-    '<p class="note">'+t('Save this private withdrawal code. Anyone with the code can remove this report.','请保存私人撤回码，持有此码的人可以撤回本条记录。')+'</p>'+
+    '<p class="note">'+t('Save this code to check status or withdraw your report from the footer. Anyone with the code can do both.','请保存私人撤回码。持码人可在页脚查询收录状态或撤回本条记录。')+'</p>'+
     '<div class="receipt"><code id="code"></code><button type="button" id="copy-code">'+t('Copy','复制')+'</button></div>'+
-    '<div class="buttons"><button type="button" class="primary" id="view-stats">'+t('View statistics','查看统计')+'</button><button class="secondary" id="undo">'+t('Withdraw report','撤回本条')+'</button></div>');
+    '<div class="buttons"><button type="button" class="primary" id="view-stats">'+(proposed?t('View field chart','查看领域统计'):t('View statistics','查看统计'))+'</button><button class="secondary" id="undo">'+t('Withdraw report','撤回本条')+'</button></div>');
   $('code').textContent=receipt;
   $('copy-code').onclick=async e=>{
     const button=e.currentTarget;
@@ -136,19 +135,39 @@ function confirmation(data,receipt){
     catch{const range=document.createRange();range.selectNodeContents($('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(range);button.textContent=t('Select and copy','请手动复制');}
   };
   $('undo').onclick=()=>withdraw(receipt);
-  $('view-stats').onclick=()=>{
-    sheet.close();
-    $('stats-field').value=data.field;
-    statsOptions();
-    $('stats-skill').value=key;
-    stats();
-    $('statistics').scrollIntoView();
-  };
+  $('view-stats').onclick=()=>viewStats(data.field,key);
 }
-function withdraw(code=''){
-  openSheet(t('Withdraw a report','撤回记录'),'<form id="removal"><p>'+t('Use your private code to remove one report from the totals. This cannot be undone.','输入私人撤回码，从统计中移除对应的一份记录。此操作无法恢复。')+'</p>'+
+function pendingMessage(field){
+  const label=safe(local(fields[field]));
+  return t('Your ten attempts count toward '+label+'. The proposed name is pending review. If approved, it will appear in the registry under a standard title. No need to resubmit.',
+    '十次经历已计入「'+label+'」领域。技能名称待审核，收录后会以整理后的名称出现在名录中。无需重复提交。');
+}
+function showListing(data){
+  if(data.status==='missing'){
+    openSheet(local(copy.status),'<p>'+t('No active report found. Check the code or confirm whether you withdrew the report.','没有找到有效记录，请检查撤回码，或确认是否已撤回。')+'</p><div class="buttons"><button class="secondary" id="retry-status">'+t('Try again','重新查询')+'</button></div>');
+    $('retry-status').onclick=()=>receiptForm('status');
+    return;
+  }
+  if(!Object.hasOwn(fields,data.field))throw Error('Unknown field');
+  const entry=skills.find(s=>s.key===data.key&&s.field===data.field);
+  const listed=data.status==='listed';
+  const message=listed?(entry?safe(local(fields[data.field]))+' · '+safe(local(entry.title)):
+    t('The registry has been updated. Refresh the page to see the new title.','名录已更新，刷新页面即可查看新名称。')):pendingMessage(data.field);
+  openSheet(listed?t('Listed in the registry','已收录'):t('Name pending review','名称待审核'),
+    '<p>'+message+'</p><div class="buttons"><button type="button" class="primary" id="view-stats">'+
+    (entry?t('View statistics','查看统计'):t('View field chart','查看领域统计'))+'</button>'+
+    (entry?'<button type="button" class="secondary" id="view-entry">'+t('View skill','查看技能')+'</button>':'')+'</div>');
+  $('view-stats').onclick=()=>viewStats(data.field,entry?.key);
+  if(entry)$('view-entry').onclick=()=>detail(entry);
+}
+function withdraw(code=''){receiptForm('withdraw',code);}
+function receiptForm(action,code=''){
+  const checking=action==='status';
+  const help=checking?t('Enter your private withdrawal code to check whether the skill has been listed. This leaves your report unchanged.','输入提交时保存的私人撤回码，查询技能是否已收录。查询不会撤回记录。'):
+    t('Use your private code to remove one report from the totals. This cannot be undone.','输入私人撤回码，从统计中移除对应的一份记录。此操作无法恢复。');
+  openSheet(checking?local(copy.status):local(copy.withdraw),'<form id="removal"><p>'+help+'</p>'+
    '<label>'+t('Withdrawal code','撤回码')+'<input required id="receipt" spellcheck="false" autocomplete="off" maxlength="36" pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}"></label>'+
-   '<p role="alert" class="error" id="removal-error"></p><button type="submit" class="primary">'+t('Confirm withdrawal','确认撤回')+'</button></form>');
+   '<p role="alert" class="error" id="removal-error"></p><button type="submit" class="primary">'+(checking?local(copy.status):t('Confirm withdrawal','确认撤回'))+'</button></form>');
   $('receipt').value=code;
   $('removal').onsubmit=async e=>{
     e.preventDefault();
@@ -157,17 +176,22 @@ function withdraw(code=''){
     const button=e.currentTarget.querySelector('button');
     button.disabled=true;lockSheet(true);
     try{
-      await writeData('withdraw',{receipt});
+      const data=await writeData(action,{receipt});
+      if(checking)return showListing(data);
       openSheet(t('Withdrawal processed','撤回请求已处理'),'<p>'+t('No report with that code remains in the totals.','当前汇总中已没有该撤回码对应的记录。')+'</p>');
     }catch(err){
-      $('removal-error').textContent=err.status===429?problem(err):t('Could not confirm withdrawal. Try again with the same code.','暂时无法确认撤回，请使用同一撤回码重试。');
+      $('removal-error').textContent=err.status===429?problem(err):checking?t('Unable to check the status. Please try again.','暂时无法查询，请稍后重试。'):t('Could not confirm withdrawal. Try again with the same code.','暂时无法确认撤回，请使用同一撤回码重试。');
     }finally{button.disabled=false;lockSheet(false);}
   };
 }
 $('withdraw').onclick=()=>withdraw();
+$('check-status').onclick=()=>receiptForm('status');
 document.querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>contribute());
 function submitLink(){
-  if(location.hash==='#submit'){
+  if(location.hash==='#status'){
+    history.replaceState(null,'',location.pathname+location.search);
+    receiptForm('status');
+  }else if(location.hash==='#submit'){
     history.replaceState(null,'',location.pathname+location.search);
     contribute();
   }

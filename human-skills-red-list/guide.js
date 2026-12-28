@@ -20,6 +20,10 @@ const guide = [
     ['Writing a first draft','写出第一稿'],
     ['Finding out what you think by putting it into words.','把模糊的想法写成第一段话，在动笔中理清思路。'],
     ['For the last ten pieces you wrote, who drafted the first paragraph that made the argument? Ignore spelling and formatting tools.','回想最近十篇文字，谁先写出了表达核心论点的第一段？拼写和排版工具不计。']],
+  ['route-planning','other',0,
+    ['Planning a route','规划路线'],
+    ['Comparing routes on a map and deciding which way to go.','看地图、比较几条备选路线，再决定怎么走。'],
+    ['For your last ten trips, who first suggested a route? Count choosing a route yourself with a map or conventional navigation app as human first. If an AI assistant proposed the route, did you check it independently?','最近十次出行，谁先提出走哪条路？借助地图或传统导航软件自己选路线，算「人先做」。如果是 AI 助手先提议，你有独立核对吗？']],
   ['failure-analysis','research',1,
     ['Interpreting failed trials','分析失败实验'],
     ['Deciding what a failed experiment tells you to try next.','辨别失败来自假设、测量还是执行，决定下一步实验。'],
@@ -58,7 +62,7 @@ const methods = [
   [['How do I count my last ten attempts?','最近十次怎么数？'],
    ['Pick one task you have done at least ten times. Use the ten most recent occasions you can recall, including those without AI. Count each once. Human first means you made the first attempt yourself, even if you used AI later. AI first, checked means you independently tested the reasoning or evidence. AI first, unchecked includes accepting or lightly editing an answer. If you cannot recall ten, keep a log before contributing.','选一件做过至少十次的具体任务，按时间倒序记录最近十次，包含完全没用 AI 的情况。每次只能计入一类。人先做指自己先尝试，之后可以用 AI。AI 先做、独立核对指你亲自查证了依据或推理。AI 先做、未独立核对包括直接接受或仅润色。如果记不清十次，可以先做记录再回来。']],
   [['What is public? Can I withdraw a report?','哪些信息会公开？如何撤回？'],
-   ['No sign-in is needed. The public chart shows rounded percentages. For a single report the chart can reveal its distribution. Only the owner can export aggregate counts. Proposed skill names are kept for review and only approved labels may appear. Never include personal details. The service stores the field, skill, three counts, UTC date and a hash of your withdrawal code. Temporary network limits help reduce spam. Keep your private code to withdraw a report using the link below. Withdrawals update the totals but cannot change past downloads.','无需登录，公开图表只展示取整后的百分比。若某组只有一份记录，图表会反映该份记录的分布。仅项目所有者能导出汇总数据。新技能名称仅供审核，审核通过的名称才会公开，切勿填写个人信息。服务保存领域、技能、三项次数、UTC 日期和撤回码的哈希值，使用临时网络限流减少滥用。请保管好私人撤回码，可在页脚撤回，已下载的旧副本不会随之改变。']]
+   ['No sign-in is needed. The public chart shows rounded percentages. For a single report the chart can reveal its distribution. Only the owner can export aggregate counts. Proposed skill names are kept for review and only approved labels may appear. Never include personal details. The service stores the field, skill, three counts, UTC date and a hash of your withdrawal code. Temporary network limits help reduce spam. Use the private code in the footer to check the listing status or withdraw your report. Withdrawals update the totals but cannot change past downloads.','无需登录，公开图表只展示取整后的百分比。若某组只有一份记录，图表会反映该份记录的分布。仅项目所有者能导出汇总数据。新技能名称仅供审核，审核通过的名称才会公开，切勿填写个人信息。服务保存领域、技能、三项次数、UTC 日期和撤回码的哈希值，使用临时网络限流减少滥用。请保管好私人撤回码，可在页脚查询收录状态或撤回记录，已下载的旧副本不会随之改变。']]
 ];
 
 if (typeof module !== 'undefined') module.exports = {fields, guide};

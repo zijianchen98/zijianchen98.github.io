@@ -16,7 +16,7 @@ const copy = {
   openStats:['Live statistics','实时统计'],
   statsIntro:['Who went first in the last ten attempts? Each report covers ten occasions on which one person performed the same task.','最近十次，谁先动手？每份记录代表一个人最近十次完成同一项任务的经历。'],
   home:['← Zijian Chen','← 返回个人主页'],
-  refresh:['Refresh','刷新'],withdraw:['Withdraw a report','撤回记录'],back:['Back to top ↑','回到顶部 ↑']
+  refresh:['Refresh','刷新'],status:['Check status','查询收录状态'],withdraw:['Withdraw a report','撤回记录'],back:['Back to top ↑','回到顶部 ↑']
 };
 const counts = ['first','assisted','delegated'];
 const headings = [['Human first','人先做'],['AI first, checked','AI 先做，独立核对'],['AI first, unchecked','AI 先做，未独立核对']];
@@ -30,7 +30,7 @@ function options(el,choices,placeholder){
 function fieldOptions(el,title){
   options(el,Object.entries(fields).map(([value,name])=>[value,local(name)]),title);
 }
-function render(){
+function render(initial=false){
   document.documentElement.lang = t('en','zh-CN');
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=local(copy[el.dataset.t]));
   $('lang').textContent=t('中文','EN');
@@ -49,8 +49,17 @@ function render(){
   const tiers=[-1,1,2,3];
   if (skills.some(s=>s.tier===0)) tiers.push(0);
   $('levels').innerHTML=tiers.map(n=>'<button type="button" data-tier="'+n+'" class="'+(n<0?'':'dot tier'+n)+'">'+(n===-1?t('All skills','全部'):local(priorities[n]))+'</button>').join('');
+  const selected=initial&&skills.find(s=>s.key===params.get('skill'));
+  if(initial){
+    const field=selected?.field||params.get('field');
+    if(field&&Object.hasOwn(fields,field)){
+      $('field').value=$('stats-field').value=field;
+      if(selected&&skills.filter(s=>s.field===field).length>1)$('query').value=selected.key;
+    }
+  }
   catalogue();
   statsOptions();
+  if(selected)$('stats-skill').value=selected.key;
   $('labels').innerHTML=headings.map((label,i)=>'<span class="dot tier'+[3,2,1][i]+'">'+local(label)+'</span>').join('');
   $('caveat').textContent=t('The chart shows rounded shares of reported attempts. Dashes indicate no reports for this selection. These voluntary reports cannot establish skill loss.','图中显示自报任务次数的占比，百分比取整。横线表示当前范围暂无记录。自愿填报无法用来判断技能是否退化。');
   stats();
@@ -67,11 +76,11 @@ function catalogue(){
   const part=expanded ? shown : shown.slice(0,6);
   $('catalogue').innerHTML=part.map(s=>{
     const action=t('View details','查看详情');
-    const art=s.tier?'<svg class="plate" viewBox="0 0 120 100" aria-hidden="true"><use href="plates.svg#'+s.key+'"/></svg>':'';
+    const art='<svg class="plate" viewBox="0 0 120 100" aria-hidden="true"><use href="plates.svg?v=review1#'+s.key+'"/></svg>';
     return '<article>'+badge(s)+art+'<div class="field">'+local(fields[s.field])+'</div>'+
       '<h3><button type="button" data-key="'+safe(s.key)+'">'+safe(local(s.title))+'</button></h3>'+
       '<p>'+safe(local(s.summary))+'</p><div class="labelrow"><span>'+action+'</span><span class="arrow" aria-hidden="true">↗</span></div></article>';
-  }).join('') || '<div class="empty"><p>'+t('No skills match these filters.','没有匹配的技能。')+'</p><button type="button" class="secondary" data-clear>'+t('Clear filters','重置筛选')+'</button></div>';
+  }).join('') || '<div class="empty"><p>'+t('No matching skills. New proposals count toward field statistics while their names are under review.','没有匹配的技能。新提议在审核期间已计入领域统计，收录后才会显示名称。')+'</p><button type="button" class="secondary" data-clear>'+t('Clear filters','重置筛选')+'</button><button type="button" class="quiet" data-status>'+local(copy.status)+'</button></div>';
   $('summary').textContent=t('Showing '+part.length+' of '+shown.length+' skills','共 '+shown.length+' 项，显示 '+part.length+' 项');
   $('more').hidden=shown.length<=6;
   $('more').textContent=expanded?t('Show fewer ↑','收起 ↑'):t('View all '+shown.length+' skills ↓','查看全部 '+shown.length+' 项 ↓');
@@ -133,8 +142,10 @@ async function writeData(route,payload){
     const res=await fetch(endpoint+'/'+route,{signal:ctrl.signal,method:'POST',credentials:'omit',
       headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),cache:'no-store',referrerPolicy:'no-referrer',redirect:'error'});
     if(!res.ok)throw Object.assign(Error('service'),{status:res.status});
-    if((await res.json()).ok!==true)throw Error('Unconfirmed');
-    stats();
+    const result=await res.json();
+    if(result.ok!==true)throw Error('Unconfirmed');
+    if(route!=='status')stats();
+    return result;
   }finally{clearTimeout(timer);writing=false;syncStatus();}
 }
 $('refresh').onclick=stats;
@@ -151,18 +162,19 @@ function openSheet(title,html){
   sheet.scrollTop=0;
   document.querySelector('.close').focus({preventScroll:true});
 }
+function viewStats(field,key=''){
+  sheet.close();
+  $('stats-field').value=field;
+  statsOptions();
+  $('stats-skill').value=key;
+  stats();
+  $('statistics').scrollIntoView();
+}
 function detail(s){
   openSheet(local(s.title),badge(s)+'<p>'+safe(local(s.summary))+'</p><div class="callout">'+safe(local(s.question))+'</div>'+
     '<div class="buttons"><button class="primary" id="record">'+t('Report this skill','记录这项技能')+'</button><button class="secondary" id="see">'+t('View statistics','查看统计')+'</button></div>');
   $('record').onclick=()=>contribute(s.key);
-  $('see').onclick=()=>{
-    sheet.close();
-    $('stats-field').value=s.field;
-    statsOptions();
-    $('stats-skill').value=s.key;
-    stats();
-    $('statistics').scrollIntoView();
-  };
+  $('see').onclick=()=>viewStats(s.field,s.key);
 }
 document.querySelector('.close').onclick=()=>sheet.close();
 sheet.addEventListener('close',()=>{body.replaceChildren();});
@@ -186,6 +198,7 @@ $('more').onclick=()=>{
   else $('catalogue').querySelectorAll('[data-key]')[6]?.focus({preventScroll:true});
 };
 $('catalogue').onclick=e=>{
+  if(e.target.closest('[data-status]'))return $('check-status').click();
   if(e.target.closest('[data-clear]')){
     filter=-1;expanded=false;
     $('field').value=$('query').value='';
@@ -196,4 +209,4 @@ $('catalogue').onclick=e=>{
 };
 $('stats-field').onchange=()=>{statsOptions();stats();};
 $('stats-skill').onchange=stats;
-render();
+render(true);
