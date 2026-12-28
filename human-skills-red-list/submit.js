@@ -22,7 +22,7 @@ function contribute(initial='',field=''){
     '<div id="progress"></div><div id="check" role="status"></div></fieldset>'+
     '<p class="note">'+t('No account needed. Report each set only once. Leave out private details. Proposed names are reviewed before listing.','无需登录，每组经历请只提交一次。请勿填写个人信息，新增技能名称审核后才会公开。')+'</p>'+
     '<label class="consent"><input name="consent" type="checkbox" required><span>'+
-    t('I agree to include my counts in the public chart. A group with one report can reveal my distribution.','我同意将次数计入公开图表。若某组只有一份记录，图表会反映该份记录的分布。')+'</span></label>'+
+    t('I agree to include my report in the public totals, daily trend and distribution charts. If mine is the only report in a group, the chart can reveal my breakdown.','我同意将这份记录计入公开总数、每日趋势和分布图。若某组只有一份记录，图表会反映该份记录的分布。')+'</span></label>'+
     '<p class="error" role="alert" id="form-error"></p><button class="primary" type="submit">'+t('Submit report','确认提交')+'</button></form>');
   const form=$('report'), f=form.elements;
   proposalOptions(form);

@@ -21,12 +21,13 @@
   <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-serif-4-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=field1">
+  <link rel="stylesheet" href="style.css?v=stats1">
   <meta name="robots" content="index,follow">
   <script src="print.js" defer></script>
-  <script src="guide.js?v=field1" defer></script>
-  <script src="app.js?v=field1" defer></script>
-  <script src="submit.js?v=field1" defer></script>
+  <script src="guide.js?v=stats1" defer></script>
+  <script src="statistics.js?v=stats1" defer></script>
+  <script src="app.js?v=stats1" defer></script>
+  <script src="submit.js?v=stats1" defer></script>
 </head>
 <body id="top">
  <a class="skip" href="#registry" data-t="skip">Skip to the registry</a>
@@ -55,16 +56,53 @@
    <div id="catalogue" class="grid"></div>
    <div class="after"><div><span id="summary" role="status"></span><span class="interpret" data-t="interpret"></span></div><button id="more" class="secondary" type="button"></button></div>
   </section>
-  <section id="statistics" class="section">
-   <div class="heading"><h2 data-t="openStats">Open statistics</h2></div>
-   <p class="lead" data-t="statsIntro"></p>
-   <div class="filters"><label class="select"><select id="stats-field" aria-label="Filter statistics by field"></select></label><label class="select"><select id="stats-skill" aria-label="Filter statistics by skill"></select></label></div>
-   <div class="sync-row"><span id="sync"></span><button type="button" id="refresh" data-t="refresh">Refresh</button></div>
-   <div class="hsrl-chart">
-    <div id="numbers"></div>
-    <div id="labels"></div>
+  <section id="statistics" class="section" aria-labelledby="stats-title">
+   <div class="heading">
+    <h2 id="stats-title" data-t="openStats">Live statistics</h2>
+    <div class="sync-row"><span id="sync"></span><button type="button" id="refresh" data-t="refresh">Refresh</button></div>
    </div>
-   <p class="note" id="caveat"></p>
+   <p class="lead" data-t="statsIntro"></p>
+   <div id="overview">
+    <p id="overview-error" class="error" role="status" hidden></p>
+    <div id="metrics">
+     <div><span id="total-submissions" data-t="submitted"></span><canvas width="300" height="112" role="img" aria-labelledby="total-submissions"></canvas></div>
+     <div><span id="total-attempts" data-t="attempts"></span><canvas width="300" height="112" role="img" aria-labelledby="total-attempts"></canvas></div>
+     <div><span id="active-skills" data-t="skillsReported"></span><canvas width="300" height="112" role="img" aria-labelledby="active-skills"></canvas></div>
+     <div><span id="active-fields" data-t="fieldsReported"></span><canvas width="300" height="112" role="img" aria-labelledby="active-fields"></canvas></div>
+    </div>
+    <div class="graphs">
+     <div class="trend">
+      <div class="plot-header">
+       <h3 data-t="daily" id="daily-title"></h3>
+       <div id="period" role="group" aria-labelledby="daily-title">
+        <button type="button" data-days="7" aria-pressed="true" data-t="week"></button>
+        <button type="button" data-days="30" aria-pressed="false" data-t="month"></button>
+       </div>
+      </div>
+      <p class="plot-caption" data-t="dateHint"></p>
+      <canvas id="timeline" width="1200" height="560" role="img" aria-labelledby="daily-title"></canvas>
+     </div>
+     <div class="distribution">
+      <div class="plot-header"><h3 data-t="fieldShare" id="share-title"></h3></div>
+      <p class="plot-caption" data-t="fieldHint"></p>
+      <div id="by-field" role="group" aria-labelledby="share-title"></div>
+     </div>
+    </div>
+   </div>
+   <div id="practice">
+    <div class="heading">
+     <h3 data-t="practice"></h3>
+     <div class="filters">
+      <label class="select"><select id="stats-field" aria-label="Filter statistics by field"></select></label>
+      <label class="select"><select id="stats-skill" aria-label="Filter statistics by skill"></select></label>
+     </div>
+    </div>
+    <div class="hsrl-chart">
+     <div id="numbers"></div>
+     <div id="labels"></div>
+    </div>
+    <p class="note" id="caveat"></p>
+   </div>
   </section>
   <section id="method" class="section">
    <div class="heading"><h2 data-t="method">Methodology</h2><span class="mono">HSRL · v1.0</span></div>

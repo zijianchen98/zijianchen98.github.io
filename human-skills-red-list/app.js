@@ -14,7 +14,14 @@ const copy = {
   intro:['Who writes the first draft, traces the bug, or forms the hypothesis? Help document the skills we still practice in the age of AI.','当 AI 开始替我们写第一稿、查找错误、提出假设，我们还会亲手练习哪些技能？一起为三十年后的人留下一份记录。'],
   explore:['Explore skills','浏览名录'],how:['How it works','了解方法'],section:['Skill registry','技能名录'],
   openStats:['Live statistics','实时统计'],
-  statsIntro:['Who went first in the last ten attempts? Each report covers ten occasions on which one person performed the same task.','最近十次，谁先动手？每份记录代表一个人最近十次完成同一项任务的经历。'],
+  statsIntro:['Each submission covers ten attempts at one task. One person can submit more than once.','每份记录包含同一项任务的十次经历。同一人可以提交多份记录。'],
+  submitted:['Total submissions','有效提交份数'],attempts:['Reported attempts','任务总次数'],
+  skillsReported:['Skills with reports','覆盖技能数'],fieldsReported:['Fields with reports','覆盖领域数'],
+  daily:['Daily submissions','每日提交量'],week:['7 days','7 天'],month:['30 days','30 天'],
+  dateHint:['All fields combined · Dates in UTC, including today','全部领域 · 按 UTC 日期统计，含今天'],
+  fieldShare:['Share of submissions by field','各领域提交占比'],
+  fieldHint:['All time · Select a field to explore its results below.','累计占比 · 点击领域查看谁先动手。'],
+  practice:['Who went first?','谁先动手？'],
   home:['← Zijian Chen','← 返回个人主页'],
   refresh:['Refresh','刷新'],status:['Check status','查询收录状态'],withdraw:['Withdraw a report','撤回记录'],back:['Back to top ↑','回到顶部 ↑']
 };
@@ -61,8 +68,8 @@ function render(initial=false){
   statsOptions();
   if(selected)$('stats-skill').value=selected.key;
   $('labels').innerHTML=headings.map((label,i)=>'<span class="dot tier'+[3,2,1][i]+'">'+local(label)+'</span>').join('');
-  $('caveat').textContent=t('The chart shows rounded shares of reported attempts. Dashes indicate no reports for this selection. These voluntary reports cannot establish skill loss.','图中显示自报任务次数的占比，百分比取整。横线表示当前范围暂无记录。自愿填报无法用来判断技能是否退化。');
-  stats();
+  $('caveat').textContent=t('Shares are rounded to whole percentages. A dash means no reports match the filters. Self-reports cannot establish skill loss.','图中显示所选范围内各类任务次数的占比，百分比取整。横线表示暂无记录。仅凭自报数据无法判断技能是否退化。');
+  refreshCharts();
 }
 function badge(s){
   return '<span class="tag dot tier'+s.tier+'">'+local(priorities[s.tier])+'</span>';
@@ -89,51 +96,6 @@ function stack(values){
   const n=values.reduce((a,b)=>a+b,0)||1;
   return '<div class="stack" aria-hidden="true">'+values.map((v,i)=>'<span class="tier'+[3,2,1][i]+'" style="width:'+(100*v/n)+'%"></span>').join('')+'</div>';
 }
-const endpoint='https://hsrl-zijianchen.arisenbadge512.chatgpt.site/v1';
-let generation=0,fetching=false,writing=false,failed=false,displayed='',lastUpdate=null;
-function statsOptions(){
-  const list=skills.filter(s=>!$('stats-field').value||s.field===$('stats-field').value);
-  options($('stats-skill'),list.map(s=>[s.key,local(s.title)]),t('All skills','全部技能'));
-}
-function syncStatus(){
-  const time=lastUpdate?.toLocaleTimeString(t('en-GB','zh-CN'),{hour12:false});
-  const el=$('sync');
-  el.classList.toggle('error',failed);
-  el.textContent=failed?(time?t('Offline · last sync '+time,'同步失败 · 上次更新 '+time):t('Chart unavailable','暂时无法加载图表')):
-    (time?t('Updated '+time+' · refreshes every 15s',time+' 已同步 · 每 15 秒自动刷新'):t('Loading chart…','正在加载图表…'));
-  $('refresh').disabled=writing||fetching;
-}
-function stats(){
-  const field=$('stats-field').value, key=$('stats-skill').value;
-  const next=new URLSearchParams({field,key}).toString();
-  if(next!==displayed){
-    lastUpdate=null;failed=false;
-    $('numbers').replaceChildren();
-    displayed=next;
-  }
-  const current=++generation;
-  fetching=true;syncStatus();
-  const img=new Image();
-  img.alt=t('Share of attempts by who went first, in the order shown below.','各类任务占比分布，分类顺序与下方图例一致。');
-  img.referrerPolicy='no-referrer';
-  img.crossOrigin='anonymous';
-  let finished=false;
-  const finish=ok=>{
-    if(finished||current!==generation)return;
-    finished=true;clearTimeout(timeout);fetching=false;failed=!ok;
-    if(ok){
-      $('numbers').replaceChildren(img);
-      lastUpdate=new Date();
-    }else if(!lastUpdate){
-      $('numbers').textContent=t('Please refresh to try again.','请点击刷新重试。');
-    }
-    syncStatus();
-  };
-  const timeout=setTimeout(()=>finish(false),12000);
-  img.onload=()=>finish(true);
-  img.onerror=()=>finish(false);
-  img.src=endpoint+'/chart.png?'+next+'&v='+Date.now();
-}
 async function writeData(route,payload){
   if(writing)throw Error('Busy');
   writing=true;syncStatus();
@@ -144,12 +106,20 @@ async function writeData(route,payload){
     if(!res.ok)throw Object.assign(Error('service'),{status:res.status});
     const result=await res.json();
     if(result.ok!==true)throw Error('Unconfirmed');
-    if(route!=='status')stats();
+    if(route!=='status')refreshCharts();
     return result;
   }finally{clearTimeout(timer);writing=false;syncStatus();}
 }
-$('refresh').onclick=stats;
-const refreshWhenVisible=()=>{if(!document.hidden&&!writing&&!fetching)stats();};
+$('refresh').onclick=refreshCharts;
+$('period').onclick=e=>{
+  const n=Number(e.target.closest('button')?.dataset.days);
+  if(n===7||n===30)loadOverview(n);
+};
+$('by-field').onclick=e=>{
+  const b=e.target.closest('button[data-field]');
+  if(b)viewStats(b.dataset.field);
+};
+const refreshWhenVisible=()=>{if(!document.hidden&&!writing&&!fetching&&!loadingOverview)refreshCharts();};
 document.addEventListener('visibilitychange',refreshWhenVisible);
 window.addEventListener('online',refreshWhenVisible);
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshWhenVisible();});
@@ -168,7 +138,7 @@ function viewStats(field,key=''){
   statsOptions();
   $('stats-skill').value=key;
   stats();
-  $('statistics').scrollIntoView();
+  $('practice').scrollIntoView({block:'center'});
 }
 function detail(s){
   openSheet(local(s.title),badge(s)+'<p>'+safe(local(s.summary))+'</p><div class="callout">'+safe(local(s.question))+'</div>'+
@@ -210,6 +180,9 @@ $('catalogue').onclick=e=>{
 $('stats-field').onchange=()=>{statsOptions();stats();};
 $('stats-skill').onchange=stats;
 render(true);
+if(location.hash==='#statistics'&&params.has('skill')){
+  window.addEventListener('load',()=>{if($('stats-skill').value)$('practice').scrollIntoView({block:'center',behavior:'instant'});},{once:true});
+}
 // Only owner-approved names are added. All percentages remain server-rendered.
 let loadingCatalogue, knownCatalogue='';
 async function syncCatalogue(){

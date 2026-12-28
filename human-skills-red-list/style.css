@@ -2,7 +2,7 @@
 @font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url("fonts/source-serif-4.woff2") format("woff2")}
 @font-face{font-family:"Source Serif 4";font-style:italic;font-weight:200 900;font-display:swap;src:url("fonts/source-serif-4-italic.woff2") format("woff2")}
 @font-face{font-family:"Source Sans 3";font-style:normal;font-weight:200 900;font-display:swap;src:url("fonts/source-sans-3.woff2") format("woff2")}
-@font-face{font-family:"Red List Song";font-style:normal;font-weight:200 900;font-display:swap;src:url("fonts/red-list-song.woff2?v=review1") format("woff2");unicode-range:U+3400-9FFF}
+@font-face{font-family:"Red List Song";font-style:normal;font-weight:200 900;font-display:swap;src:url("fonts/red-list-song.woff2?v=stats1") format("woff2");unicode-range:U+3400-9FFF}
 *{box-sizing:border-box}
 :root{--paper:#faf9f4;--card:#fffef9;--ink:#20211e;--soft:#62635d;--accent:#b93024;--line:#dcdad1;--serif:'Source Serif 4','Red List Song',Georgia,'Times New Roman','Songti SC','Noto Serif CJK SC',serif;--sans:'Source Sans 3','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
 body{margin:0;background:var(--paper);color:var(--ink);font:425 1rem/1.55 var(--sans);font-optical-sizing:auto;font-kerning:normal;-webkit-font-smoothing:antialiased}
@@ -245,3 +245,70 @@ article img.plate{width:48px;opacity:.75;top:20px;right:22px}
 #new-field-label[hidden]{display:none}
 #report select{min-width:0;max-width:100%;text-overflow:ellipsis}
 @media(min-width:761px){.filters select{max-width:clamp(165px,21vw,300px);text-overflow:ellipsis}}
+
+/* Registry-wide figures stay separate from the filtered attempt mix. */
+#statistics .sync-row{margin:0;font-variant-numeric:tabular-nums}
+#statistics .lead{margin:10px 0 22px;max-width:920px;color:var(--soft);font-size:1.04rem}
+#overview-error{margin:0 0 14px}
+#overview canvas{display:block;max-width:100%}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:21px 0 23px;border-block:1px solid var(--line)}
+#metrics>div{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+#metrics>div+div{border-left:1px solid var(--line)}
+#metrics canvas{width:min(86%,153px);height:auto}
+#metrics span{color:var(--soft);font-weight:510;font-size:1.02rem}
+.graphs{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);margin:30px 0 31px}
+.distribution{border-left:1px solid var(--line);padding-left:clamp(18px,3vw,44px)}
+.plot-header{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:36px}
+#statistics h3{margin:0;font-size:clamp(22px,2vw,27px)}
+.plot-caption{font-size:.96rem;color:var(--soft);margin:7px 0 14px}
+#period{display:flex;flex:none;border-radius:7px;border:1px solid #d7d5cb;padding:3px;gap:3px}
+#period button{border-radius:4px;padding:4px 12px;font:520 .925rem/1.38 var(--sans);color:var(--soft);white-space:nowrap}
+#period button:hover{background:#eeece3}
+#period [aria-pressed=true],#period [aria-pressed=true]:hover{background:var(--ink);color:white}
+#timeline{width:100%;height:auto;margin:auto 0}
+.trend{display:flex;flex-direction:column}
+#by-field{display:grid;align-content:start;max-height:306px;min-height:270px;overflow-y:auto;scrollbar-width:thin}
+#by-field button{display:grid;grid-template-columns:minmax(99px,25%) minmax(0,1fr) 57px;align-items:center;gap:10px;text-align:left;font-size:1rem;line-height:1.25;min-height:30px;padding:1px 3px;border-radius:5px}
+#by-field button span{overflow-wrap:anywhere}
+#by-field button:hover span,#by-field button.selected span{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#by-field button:focus-visible{outline-offset:-2px}
+#by-field canvas:first-of-type{width:100%;height:23px}
+#by-field canvas:last-child{width:57px;height:auto}
+#practice{border-top:1px solid var(--line);padding-top:27px;scroll-margin-top:20px}
+#practice .heading{gap:14px;flex-wrap:wrap}
+#practice .hsrl-chart{margin-top:17px;padding:22px clamp(11px,2.5vw,32px) 18px}
+#numbers{aspect-ratio:auto;min-height:clamp(42px,12vw,153px)}
+#numbers img,#labels{width:100%;max-width:990px;margin-inline:auto}
+#numbers.stale img{opacity:.55}
+#caveat{font-size:.955rem}
+html:lang(zh) #metrics span,html:lang(zh) #by-field button{font-size:.94rem}
+@media(max-width:980px){
+ .graphs{grid-template-columns:1fr;gap:25px;margin-block:24px}
+ .distribution{padding:22px 0 0;border:0;border-top:1px solid var(--line)}
+ #by-field{min-height:288px;max-height:340px}
+ #by-field button{min-height:32px}
+ #timeline{max-width:620px;align-self:center}
+}
+@media(max-width:760px){
+ #statistics .sync-row{margin-top:2px;gap:8px;font-size:.87rem}
+ #statistics .heading{gap:10px}
+ #statistics .lead{font-size:.96rem;margin:11px 0 17px}
+ #metrics{grid-template-columns:1fr 1fr;padding:16px 0;row-gap:19px}
+ #metrics>div{gap:3px}
+ #metrics>div:nth-child(3){border:0}
+ #metrics canvas{width:min(86%,119px)}
+ #metrics span,html:lang(zh) #metrics span{font-size:.905rem}
+ .plot-caption{font-size:.895rem;margin:6px 0 12px}
+ #period button{font-size:.85rem;padding:5px 9px}
+ #practice{padding-top:22px}
+ #practice .hsrl-chart{margin-top:13px;padding:14px 6px}
+ #labels{font-size:.895rem}
+ #caveat{font-size:.88rem}
+}
+@media(max-width:400px){
+ #period button{padding:5px 7px}
+ #statistics h3{font-size:21px}
+ #by-field button{gap:8px}
+ #metrics span,html:lang(zh) #metrics span{font-size:.865rem}
+ .plot-header{flex-wrap:wrap}
+}
