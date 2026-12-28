@@ -239,3 +239,9 @@ select:disabled{opacity:.8}
 #labels span{color:var(--color);padding:0 5px}
 #labels .dot:before{display:inline-block;margin:0 7px 1px 0}
 @media(max-width:560px){.hsrl-chart{padding:13px 7px}#labels{margin-top:7px}#labels span{padding:0 3px}}
+
+article h3,article h3 button,article .field,#sheet-title{overflow-wrap:anywhere}
+article img.plate{width:48px;opacity:.75;top:20px;right:22px}
+#new-field-label[hidden]{display:none}
+#report select{min-width:0;max-width:100%;text-overflow:ellipsis}
+@media(min-width:761px){.filters select{max-width:clamp(165px,21vw,300px);text-overflow:ellipsis}}

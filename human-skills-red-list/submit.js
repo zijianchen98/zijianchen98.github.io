@@ -1,4 +1,9 @@
 'use strict';
+function proposalOptions(form){
+  const f=form.elements;
+  options(f.skill,[['new',t('+ Propose a new skill','＋ 提议新技能')],...skills.map(s=>[s.key,local(s.title)])],t('Select a skill','选择技能'));
+  options(f.field,[...Object.entries(fields).map(([key,title])=>[key,local(title)]),['new',t('+ Propose a new field','＋ 提议新领域')]],t('Select a field','选择领域'));
+}
 function contribute(initial='',field=''){
   const descriptions=[
     ['I made the first attempt, including without AI.','我先尝试，包括全程没用 AI。'],
@@ -9,7 +14,9 @@ function contribute(initial='',field=''){
     '<p>'+t('Choose one task you have done at least ten times. You can also propose a skill missing from the registry.','请选择一件做过至少十次的具体任务，也可以提出名录里还没有的技能。')+'</p>'+
     '<label>'+t('Skill','技能')+'<select name="skill" required></select></label>'+
     '<label id="custom-label" hidden>'+t('Name the task in 2–70 characters','用 2–70 个字符描述任务')+'<input type="text" name="custom" minlength="2" maxlength="70" placeholder="'+t('e.g. Identifying a bird by its call','例如：听鸟鸣辨认鸟类')+'"></label>'+
-    '<label>'+t('Field','领域')+'<select required name="field"></select></label><p id="prompt" class="note"></p>'+
+    '<label>'+t('Field','领域')+'<select required name="field"></select></label>'+
+    '<label id="new-field-label" hidden>'+t('Proposed field (up to 40 characters)','建议的领域名称（最多 40 个字符）')+'<input type="text" name="proposedField" maxlength="40" autocomplete="off" placeholder="'+t('e.g. Outdoor skills','例如：户外技能')+'"></label>'+
+    '<p id="prompt" class="note" aria-live="polite"></p>'+
     '<fieldset><legend>'+t('Your last ten attempts','最近十次的分布')+'</legend>'+
     counts.map((k,i)=>'<label>'+local(descriptions[i])+'<input required name="'+k+'" type="number" inputmode="numeric" min="0" max="10" step="1" placeholder="0"></label>').join('')+
     '<div id="progress"></div><div id="check" role="status"></div></fieldset>'+
@@ -18,8 +25,18 @@ function contribute(initial='',field=''){
     t('I agree to include my counts in the public chart. A group with one report can reveal my distribution.','我同意将次数计入公开图表。若某组只有一份记录，图表会反映该份记录的分布。')+'</span></label>'+
     '<p class="error" role="alert" id="form-error"></p><button class="primary" type="submit">'+t('Submit report','确认提交')+'</button></form>');
   const form=$('report'), f=form.elements;
-  options(f.skill,[['new',t('+ Propose a new skill','＋ 提议新技能')],...skills.map(s=>[s.key,local(s.title)])],t('Select a skill','选择技能'));
-  fieldOptions(f.field,t('Select a field','选择领域'));
+  proposalOptions(form);
+  function selectField(){
+    const custom=f.skill.value==='new', proposing=custom&&f.field.value==='new';
+    $('new-field-label').hidden=!proposing;
+    f.proposedField.required=proposing;
+    f.proposedField.disabled=!proposing;
+    f.proposedField.setCustomValidity('');
+    if(!custom)return;
+    $('prompt').textContent=proposing?t('Your report will count toward Other during review. Only the project owner can add a new field.','审核期间，十次经历暂计入「其他」。新领域由项目发起人审核后添加。'):
+      t('Choose “Propose a new field” if none fits. Your counts appear in the field chart while the skill is under review.','没有合适的领域？可选择「提议新领域」。技能审核期间，次数先计入所选领域。');
+  }
+  f.field.onchange=selectField;
   f.skill.value=initial;
   f.field.value=field;
   function choose(){
@@ -28,9 +45,10 @@ function contribute(initial='',field=''){
     $('custom-label').hidden=!custom;
     f.custom.required=custom;
     f.custom.disabled=!custom;
-    f.field.disabled=Boolean(s);
+    f.field.disabled=!custom;
     f.field.value=s?.field||field;
-    $('prompt').textContent=s?local(s.question):custom?t('Your ten attempts count toward this field immediately. A skill gets its own card and chart after review.','这十次经历会立即计入所选领域。审核收录后，技能才会有自己的名录卡片和统计图。'):'';
+    $('prompt').textContent=s?local(s.question):'';
+    selectField();
     if(custom)f.custom.focus();
   }
   f.skill.onchange=choose;
@@ -51,6 +69,7 @@ function contribute(initial='',field=''){
   }
   form.oninput=()=>{
     f.custom.setCustomValidity('');
+    f.proposedField.setCustomValidity('');
     check();
   };
   check();
@@ -61,7 +80,8 @@ const button=form.querySelector('[type=submit]');
   form.onsubmit=async e=>{
     e.preventDefault();
     if(sending||!check()||!form.reportValidity())return;
-    const skill=f.skill.value, field=f.field.value;
+    const skill=f.skill.value, proposing=skill==='new'&&f.field.value==='new';
+    const field=proposing?'other':f.field.value;
     const payload={key:skill,field,first:f.first.valueAsNumber,assisted:f.assisted.valueAsNumber,delegated:f.delegated.valueAsNumber,consent:f.consent.checked};
     if(skill==='new'){
       payload.custom=f.custom.value.trim().normalize('NFC');
@@ -70,6 +90,15 @@ const button=form.querySelector('[type=submit]');
         f.custom.reportValidity();
         return;
       }
+    }
+    if(proposing){
+      const name=f.proposedField.value.trim().normalize('NFC');
+      if(!name||[...name].length>40||/[\p{Cc}\p{Cf}<>@]|https?:|www\.|\d{7}/iu.test(name)){
+        f.proposedField.setCustomValidity(t('Use a short field name without links or personal details.','请填写简短的领域名称，不要包含链接或个人信息。'));
+        f.proposedField.reportValidity();
+        return;
+      }
+      payload.proposedField=name;
     }
     sending=true;
     const message=$('form-error');
@@ -139,8 +168,8 @@ function confirmation(data,receipt){
 }
 function pendingMessage(field){
   const label=safe(local(fields[field]));
-  return t('Your ten attempts count toward '+label+'. The proposed name is pending review. If approved, it will appear in the registry under a standard title. No need to resubmit.',
-    '十次经历已计入「'+label+'」领域。技能名称待审核，收录后会以整理后的名称出现在名录中。无需重复提交。');
+  return t('Your ten attempts count toward '+label+'. I review new fields and skills personally and aim to add approved entries within 24 hours of submission. No need to resubmit.',
+    '十次经历已计入「'+label+'」。新领域和新技能由我逐一审核，争取在提交后 24 小时内更新通过审核的条目。无需重复提交。');
 }
 function showListing(data){
   if(data.status==='missing'){
@@ -148,7 +177,15 @@ function showListing(data){
     $('retry-status').onclick=()=>receiptForm('status');
     return;
   }
-  if(!Object.hasOwn(fields,data.field))throw Error('Unknown field');
+  if(!Object.hasOwn(fields,data.field)){
+    openSheet(local(copy.status),'<p>'+t('Refresh the page to load the latest fields.','请刷新页面，加载最新的领域列表。')+'</p>');
+    return;
+  }
+  if(data.status==='unlisted'){
+    openSheet(t('Review complete','审核完成'),'<p>'+t('This proposal was not added to the registry. The attempts still count toward '+safe(local(fields[data.field]))+'.','这项提议暂未收录，十次经历仍计入「'+safe(local(fields[data.field]))+'」。')+'</p><div class="buttons"><button class="primary" id="view-stats">'+t('View field chart','查看领域统计')+'</button></div>');
+    $('view-stats').onclick=()=>viewStats(data.field);
+    return;
+  }
   const entry=skills.find(s=>s.key===data.key&&s.field===data.field);
   const listed=data.status==='listed';
   const message=listed?(entry?safe(local(fields[data.field]))+' · '+safe(local(entry.title)):
@@ -177,7 +214,10 @@ function receiptForm(action,code=''){
     button.disabled=true;lockSheet(true);
     try{
       const data=await writeData(action,{receipt});
-      if(checking)return showListing(data);
+      if(checking){
+        if((data.field&&!Object.hasOwn(fields,data.field))||(data.status==='listed'&&!skills.some(s=>s.key===data.key)))await syncCatalogue();
+        return showListing(data);
+      }
       openSheet(t('Withdrawal processed','撤回请求已处理'),'<p>'+t('No report with that code remains in the totals.','当前汇总中已没有该撤回码对应的记录。')+'</p>');
     }catch(err){
       $('removal-error').textContent=err.status===429?problem(err):checking?t('Unable to check the status. Please try again.','暂时无法查询，请稍后重试。'):t('Could not confirm withdrawal. Try again with the same code.','暂时无法确认撤回，请使用同一撤回码重试。');

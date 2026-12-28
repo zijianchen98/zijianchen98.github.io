@@ -76,8 +76,8 @@ function catalogue(){
   const part=expanded ? shown : shown.slice(0,6);
   $('catalogue').innerHTML=part.map(s=>{
     const action=t('View details','查看详情');
-    const art='<svg class="plate" viewBox="0 0 120 100" aria-hidden="true"><use href="plates.svg?v=review1#'+s.key+'"/></svg>';
-    return '<article>'+badge(s)+art+'<div class="field">'+local(fields[s.field])+'</div>'+
+    const art=s.community?'<img class="plate" src="mark.svg" alt="">':'<svg class="plate" viewBox="0 0 120 100" aria-hidden="true"><use href="plates.svg?v=review1#'+s.key+'"/></svg>';
+    return '<article>'+badge(s)+art+'<div class="field">'+safe(local(fields[s.field]))+'</div>'+
       '<h3><button type="button" data-key="'+safe(s.key)+'">'+safe(local(s.title))+'</button></h3>'+
       '<p>'+safe(local(s.summary))+'</p><div class="labelrow"><span>'+action+'</span><span class="arrow" aria-hidden="true">↗</span></div></article>';
   }).join('') || '<div class="empty"><p>'+t('No matching skills. New proposals count toward field statistics while their names are under review.','没有匹配的技能。新提议在审核期间已计入领域统计，收录后才会显示名称。')+'</p><button type="button" class="secondary" data-clear>'+t('Clear filters','重置筛选')+'</button><button type="button" class="quiet" data-status>'+local(copy.status)+'</button></div>';
@@ -177,7 +177,7 @@ function detail(s){
   $('see').onclick=()=>viewStats(s.field,s.key);
 }
 document.querySelector('.close').onclick=()=>sheet.close();
-sheet.addEventListener('close',()=>{body.replaceChildren();});
+sheet.addEventListener('close',()=>{if(!sheet.open)body.replaceChildren();});
 $('lang').onclick=()=>{
   zh=!zh;
   try {localStorage.setItem('hsrl-lang',t('en','zh'));}catch{}
@@ -210,3 +210,41 @@ $('catalogue').onclick=e=>{
 $('stats-field').onchange=()=>{statsOptions();stats();};
 $('stats-skill').onchange=stats;
 render(true);
+// Only owner-approved names are added. All percentages remain server-rendered.
+let loadingCatalogue, knownCatalogue='';
+async function syncCatalogue(){
+  if(loadingCatalogue)return loadingCatalogue;
+  loadingCatalogue=(async()=>{
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8500);
+    try{
+      const r=await fetch(endpoint+'/catalogue',{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:ctrl.signal});
+      if(!r.ok)throw Error('Unavailable');
+      const next=await r.json(), signature=JSON.stringify(next);
+      if(signature===knownCatalogue)return;
+      const valid=(row,prefix)=>typeof row?.key==='string'&&row.key.startsWith(prefix+'-')&&
+        /^[fs]-[a-f0-9-]{36}$/.test(row.key)&&typeof row.en==='string'&&typeof row.zh==='string';
+      if(!next.fields.every(f=>valid(f,'f'))||!next.skills.every(s=>valid(s,'s')))throw Error('Unknown label');
+      const init=!knownCatalogue;
+      knownCatalogue=signature;
+      if(!next.fields.length&&!next.skills.length)return;
+      for(const f of next.fields)fields[f.key]=[f.en,f.zh];
+      const added=next.skills.filter(s=>Object.hasOwn(fields,s.field)).map(s=>({
+        key:s.key,field:s.field,tier:0,community:true,title:[s.en,s.zh],
+        summary:['A skill proposed by a contributor and reviewed for the registry.','由参与者提议，经审核收录。'],
+        question:['Think of your last ten attempts at this task. Who made the first attempt each time?','回想最近十次完成这项任务的经历，每次是谁先动手？']
+      }));
+      skills=[...guide.slice(0,3),...added,...guide.slice(3)];
+      const linked=init&&(added.some(s=>s.key===params.get('skill'))||next.fields.some(f=>f.key===params.get('field')));
+      render(linked);
+      if($('report'))proposalOptions($('report'));
+    }catch{
+      // Keep the last valid catalogue (or the bundled guide) when offline.
+      knownCatalogue='';
+    }finally{clearTimeout(timer);}
+  })();
+  try{await loadingCatalogue;}finally{loadingCatalogue=null;}
+}
+syncCatalogue();
+setInterval(()=>{if(!document.hidden&&!writing)syncCatalogue();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncCatalogue();});
+window.addEventListener('online',syncCatalogue);
